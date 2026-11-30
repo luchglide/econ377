@@ -47,10 +47,10 @@ writeLines(c(
   "get_fun <- function(name) {",
   "  f <- get0(name, envir = globalenv(), mode = 'function')",
   "  if (is.null(f) && rstudioapi::isAvailable()) {                       # exam2.R open but not run yet: run it",
-  "    for (d in rstudioapi::getSourceEditorContext()$path) if (grepl('exam2', basename(d))) {",
+  "    for (d in rstudioapi::getSourceEditorContext()$path) if (grepl('exam2|final', basename(d))) {",
   "      message('Running exam2.R first ...'); owd <- setwd(dirname(d)); on.exit(setwd(owd))",
   "      sys.source(d, envir = globalenv()); f <- get0(name, envir = globalenv(), mode = 'function') } }",
-  "  if (is.null(f)) stop('Open exam2.R and run it once (Cmd+Shift+Enter / Ctrl+Shift+Enter), then try again.', call. = FALSE)",
+  "  if (is.null(f)) stop('Open final.R (or exam2.R) and run it once (Cmd+Shift+Enter / Ctrl+Shift+Enter), then try again.', call. = FALSE)",
   "  f }",
   "nums_addin <- function() get_fun('NUMS')()",
   "ask_addin  <- function() get_fun('ASK')()"), file.path(pkgdir, "R", "addins.R"))
