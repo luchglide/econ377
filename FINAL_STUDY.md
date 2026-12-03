@@ -2,6 +2,11 @@
 
 Script: `final.R`. It is `exam2.R` plus Chapter 4. Every block from Exams I and II still works, and `ASK()` / `NUMS()` work the same way. Run the whole file once before the exam.
 
+## Dec 3 announcement
+- Same format and weight as Exams I and II. Comprehensive: **about 50% Chapter 4 (inference)**, 50% MLR and earlier.
+- **PS15 #6 wasn't covered and won't be tested.** PS14 and PS15 are extra credit, written as practice for the exam.
+- Final Exam: Extra credit (5/5 done): its questions are now in ASK(). New picks: OLS criterion (minimize the sum of SQUARED residuals), slope = expected change in y per unit of x, correlation −0.90 = strong inverse relationship, "significant at which levels" from p-values [K20], heteroskedasticity [K6].
+
 ## What's on it (study guide posted Nov 30)
 The final is comprehensive. It **emphasizes standard errors through confidence intervals (Days 21–26)**, and multiple regression runs through all of it.
 
