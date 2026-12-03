@@ -457,6 +457,7 @@ GO <- function(tag) {
   logeq <- has("\\b(log|ln)\\s*\\(|\\blog \\w+ on\\b|\\bon log\\b|\\blog y\\b|\\blog x\\b|log-log|log-level|level-log|constant[- ]elasticity|elasticity")
   short <- has("\\bgiven\\b|\\bgave\\b|\\bwant\\b|\\bknow\\b|\\bneed\\b|\\bfind\\b")
   num <- short || grepl("(?<![a-z_^0-9.])-?[0-9]+(\\.[0-9]+)?(?![a-z_])", gsub("(!=|=|<|>)\\s*0(?![.0-9])", " ", s, perl = TRUE), perl = TRUE)
+  if (has("ols criterion|criterion for fitting|interpretation of a slope coefficient|correlation (coefficient )?between x and y is -?0?\\.[0-9]+\\. what does")) return(list(bonus = c(K19 = 2.5), gate = "concept"))
   # >> chapter 4 (t-tests, p-values, CIs) wordings: PS13-PS15, final study guide
   t4 <- has("t\\W{0,4}-?\\s?stat|\\bh_?\\{?0\\b|h_0|\\bh_?\\{?1\\b|h_1|null|reject|significan|alpha|critical value|p-value|confidence interval|\\bdf\\b|degrees of freedom|one-sided|two-sided|alternative")
   if (t4 && has("what do you conclude|which conclusions? (is|are) correct|which statement is correct|conclude at") && has("\\bt\\W{0,4}=\\s*-?[0-9]") && has("\\bc\\W{0,4}=\\s*-?[0-9]"))
@@ -2064,6 +2065,9 @@ pick("[K19] zero conditional mean E[U|X] = 0", "the average of U does not depend
 pick("[K19] why ESTIMATE b0, b1", "they are population quantities; we only observe a sample")
 pick("[K19] OLS slope / intercept", "b1-hat = cov(x,y) / var(x);  b0-hat = y-bar - b1-hat x-bar")
 pick("[K19] fitted / residual", "y-hat = PREDICTION at X_i;  residual = y - y-hat (actual - fitted). Positive residual = UNDER-predicted; negative = OVER-predicted")
+pick("[K19] OLS criterion", "minimize the SUM OF SQUARED differences between actual y and fitted y (not plain sum, not absolute values)")
+pick("[K19] slope interpretation", "average (expected) CHANGE in y for a one-unit change in x (not the value of y)")
+pick("[K19] correlation -0.90", "strong INVERSE (negative) linear relationship. NOT a 90% drop, NOT a slope of -0.90, NOT causal")
 pick("[K19] OLS facts", "residuals sum to 0; (x-bar, y-bar) is ON the line; SST = SSE + SSR; R^2 = share of variation explained")
 pick("[K19] R^2 near 0", "the line explains little of the variation in y: common, and the regression is still valid")
 pick("[K19] R^2 = 0.62", "x explains 62% of the VARIATION in y (not the slope, not % predicted right)")
@@ -2096,6 +2100,7 @@ pick("[K20] R's t value column", "tests b = 0 ONLY (b-hat / se). For H0: b = a u
 pick("[K20] 'fail to reject' means", "not strong enough evidence at that level that b != a; b could still differ. It does NOT prove H0")
 pick("[K20] 'statistically significant at 1%'", "H0: b = 0 rejected (two-sided) at alpha = 0.01; the size of b-hat alone never decides a test")
 pick("[K20] p-value", "the smallest alpha at which you'd reject H0. Reject if p < alpha. Small p = evidence AGAINST H0")
+pick("[K20] significant at which levels (p given)", "at every level LARGER than p: p = 0.001 -> 1%, 5%, 10%; p = 0.025 -> 5%, 10%, 25% but NOT 1%. Select-all: tick every true pair")
 pick("[K20] p-value in R", "a = 0: Pr(>|t|) column. Else: t = (b - a)/se, p = 2 * (1 - pt(abs(t), df = reg$df.residual))")
 pick("[K20] p is NOT", "the probability that H0 is true, and not the probability the estimate is right")
 pick("[K20] confidence interval", "b-hat +/- c x se, c = qt(1 - alpha/2, df); R: confint(reg, level = 0.95)")
@@ -2720,7 +2725,13 @@ EXAMPLES <- data.frame(stringsAsFactors = FALSE, tag = c(
   "D12",
   "D12",
   "D12",
-  "D12"),
+  "D12",
+  # Final Exam: Extra credit (Dec 3)
+  "K19",
+  "K19",
+  "K19",
+  "T2",
+  "K6"),
 text = c(
   "In ( {test score}= _0+ _1 , {class size}+U ), family income is part of (U ). Richer school districts tend to have smaller classes. Which statement is correct?",
   "The OLS estimates ( _0, _1 ) are called least squares estimates. A researcher fits four candidate lines to the same sample and records three sums for each. Exactly one is the OLS line. Which one? Line ( _i u_i ) ( _i| u_i| ) ( _i u_i^{2} ) A 0.00 7.30 9.71 B -1.00 5.80 9.00 C 0.00 6.40 8.13 D 0.50 6.70 8.35",
@@ -3318,4 +3329,9 @@ text = c(
   "Data: discrim (each observation is a fast-food restaurant; psoda = price of a medium soda, in dollars; prpblck = proportion of the zip code's population that is Black; income = median family income in the zip code, in dollars; prppov = proportion of the zip code's population in poverty). For \\(H_0:\\beta_{\\mathrm{prpblck}}=0\\) against \\(H_1:\\beta_{\\mathrm{prpblck}}\\neq0\\), find the critical value \\(c\\) at the 1% level. (round to the hundredths)",
   "Data: discrim (each observation is a fast-food restaurant; psoda = price of a medium soda, in dollars; prpblck = proportion of the zip code's population that is Black; income = median family income in the zip code, in dollars; prppov = proportion of the zip code's population in poverty). Use problems 17 and 18. The two-sided 5% critical value is \\(c=1.97\\). Which statement is correct? prpblck is not statistically significant at either level, because its coefficient (about 0.07) is small. prpblck is statistically significant at both the 5% and the 1% level. prpblck is statistically significant at the 1% level but not at the 5% level. prpblck is statistically significant at the 5% level but not at the 1% level.",
   "Data: hprice1 ( price = house price in thousands of dollars; assess = the house's assessed value for property tax, in thousands of dollars). Run reg <- lm(log(price) ~ log(assess), data = hprice1) . If assessments are proportional to prices, a 1% higher assessed value goes with a 1% higher price, so \\(\\beta_1=1\\). Find the \\(t\\)-statistic for \\(H_0:\\beta_1=1\\). (round to the hundredths)",
-  "Data: hprice1 ( price = house price in thousands of dollars; assess = the house's assessed value for property tax, in thousands of dollars). Use problem 20 to test \\(H_0:\\beta_1=1\\) against \\(H_1:\\beta_1\\neq1\\) at the 5% level, with \\(c=1.99\\). What do you conclude? Fail to reject \\(H_0\\), because \\(|t|1.99\\): the data are consistent with assessments proportional to prices. Fail to reject \\(H_0\\), because the estimate is positive. Reject \\(H_0\\), because the \\(\\texttt{t value}\\) in R's table (16.76) is larger than 1.99. Reject \\(H_0\\), because the estimate (about 1.013) is not exactly 1."))
+  "Data: hprice1 ( price = house price in thousands of dollars; assess = the house's assessed value for property tax, in thousands of dollars). Use problem 20 to test \\(H_0:\\beta_1=1\\) against \\(H_1:\\beta_1\\neq1\\) at the 5% level, with \\(c=1.99\\). What do you conclude? Fail to reject \\(H_0\\), because \\(|t|1.99\\): the data are consistent with assessments proportional to prices. Fail to reject \\(H_0\\), because the estimate is positive. Reject \\(H_0\\), because the \\(\\texttt{t value}\\) in R's table (16.76) is larger than 1.99. Reject \\(H_0\\), because the estimate (about 1.013) is not exactly 1.",
+  "Which of the following best describes the OLS criterion for fitting a line to a set of data? Minimize the sum of the differences between the actual values of Y and fitted values of Y. Minimize the ratio of actual values of Y to the fitted values of Y. Minimize the sum of the absolute value of the differences between the actual values of Y and fitted values of Y. Minimize the sum of the squared differences between the actual values of Y and fitted values of Y",
+  "Which of the following is the correct interpretation of a slope coefficient in a simple linear regression? The slope coefficient shows the average (expected) value of Y when X is at its maximum. The slope coefficient shows the average (expected) change in Y for a one-unit change in X. The slope coefficient shows the average (expected) change in X for a one-unit change in Y. The slope coefficient shows the average (expected) value of Y when X is zero.",
+  "Suppose the correlation coefficient between X and Y is -0.90. What does this imply about the relationship between X and Y? There is a strong inverse relationship between X and Y. Higher than average values of X are strongly associated with higher than average values of Y. An increase in X will cause Y to decrease by 90%. If X increases by one unit, Y will decrease by 0.90.",
+  "Using a random sample of 1,000 households, you estimate a linear regression model where the dependent variable is consumption spending and the independent variables are income and marital status. The p-value on the income variable is 0.001 and the p-value on the marital status variable is 0.025. Which of the following are correct? Select all that apply. Neither independent variable is statistically significant. Income is statistically significant at the 5% level and marital status is significant at the 1% level. Income is statistically significant at the 10% level and marital status is significant at the 25% level. Income is statistically significant at the 1% level and marital status is significant at the 5% level.",
+  "Which of the following is the best description of heteroskedasticity? Heteroskedasticity occurs when relevant (significant) independent variables have been excluded from a regression model. Heteroskedasticity occurs when 2 or more independent variables are (linearly) related to one another. Heteroskedasticity occurs when the variance of the error term (U_i) is not constant. Heteroskedasticity occurs when the model residuals (error terms, U_i) are not independent."))
