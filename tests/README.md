@@ -40,3 +40,4 @@ The 70 practice questions on the Exam II concept notes page (Exam I, PS1–PS12,
 - Bank test on `final.R`: 98.4% top-1, 99.8% top-2.
 - `tests/real_questions_test.py` now also covers PS1–PS7 and Quizzes 1–6: 218/218 real numeric questions.
 - `Rscript tests/concept_routing_test.R final.R tests/concept_routing_test.tsv`: 50 new wordings of logic questions (mostly Chapter 4). 47/50 top-1; the other 3 go to an acceptable block (T2 decision, K16 assumptions, U1 units).
+- Leave-one-out on all 599 real questions, original and reworded (synonyms, numbers changed, sentences moved, hints removed). Equivalent blocks count, as in the bank grading. Dec 3 final: original 92.0% top-1 / 96.8% top-2; reworded 91.7% / 96.5%. Before the Dec 3 routing rules: 88.8% / 96.0%.
