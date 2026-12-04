@@ -1123,10 +1123,10 @@ part("critical values c (use the one for YOUR H1)")
 ans(sprintf("H1: b > a   c = qt(1 - %g, df)", d12_alpha), d12_cR)
 ans(sprintf("H1: b < a   c = qt(%g, df)  (NEGATIVE)", d12_alpha), d12_cL)
 ans(sprintf("H1: b != a  c = qt(1 - %g/2, df)", d12_alpha), d12_c2)
-part("p-values")
-ans4("p, H1: b > a   = pt(t, df, lower.tail = FALSE)", pt(d12_t, d12_df, lower.tail = FALSE))
-ans4("p, H1: b < a   = pt(t, df)", pt(d12_t, d12_df))
-ans4("p, H1: b != a  = 2 * (1 - pt(abs(t), df))", 2 * pt(-abs(d12_t), d12_df))
+part("p-values: TWO-SIDED (!=, 'any effect', 'differs') -> the  p, H1: b != a  line")
+ans4("p, H1: b > a   ONE-sided RIGHT p-value ('increases')", pt(d12_t, d12_df, lower.tail = FALSE))
+ans4("p, H1: b < a   ONE-sided LEFT p-value ('reduces')", pt(d12_t, d12_df))
+ans4("p, H1: b != a  TWO-SIDED p-value (!=, any effect)", 2 * pt(-abs(d12_t), d12_df))
 part("decisions")
 d12_dec <- c(greater = ifelse(d12_t > d12_cR, "REJECT H0 (t > c)", "fail to reject H0"),
              less    = ifelse(d12_t < d12_cL, "REJECT H0 (t < c)", "fail to reject H0"),
@@ -1901,6 +1901,7 @@ ans("Cor(X,Y) = Cov / (sd(X) sd(Y))", p3_cov / sqrt((sum(p3_x^2 * p3_p) - p3_EX^
 ##   3. c: greater qt(1 - alpha, df) | less qt(alpha, df) (NEGATIVE) | two qt(1 - alpha/2, df). NOT 1.64 / 1.96.
 ##   4. reject if: greater t > c | less t < c | two |t| > c.  p-value: reject if p < alpha.
 ## df = n - K - 1 (K = slopes, not counting the intercept). Data question? -> [D12].   DEFAULT: t 10.80
+## QUESTION GIVES t ITSELF (e.g. "the t-statistic is 1.85, df = 60: p-value?")  ->  type it in t1_t below.
 # >> YOUR NUMBERS: change these lines (unknown -> NA)
 t1_b     <- 0.54      # <-- CHANGE  REQUIRED  the estimate beta-hat (keep its sign)
 t1_se    <- 0.05      # <-- CHANGE  REQUIRED  its standard error se(beta-hat)   [given beta-hat and t but no se? se = beta-hat / t]
@@ -1910,7 +1911,7 @@ t1_n     <- NA        # <-- CHANGE  REQUIRED* ... OR n (observations) ...
 t1_k     <- NA        # <-- CHANGE  REQUIRED* ... and K (number of x's / slopes, NOT counting the intercept) -> df = n - K - 1
 t1_alpha <- 0.05      # <-- CHANGE  REQUIRED  significance level: 5% -> 0.05, 1% -> 0.01, 10% -> 0.10
 t1_h1    <- "greater" # <-- CHANGE  REQUIRED  "greater" (increases / raises / positive), "less" (reduces / lowers), "two" (any effect / differs / !=)
-t1_t     <- NA        # <-- CHANGE  optional  ONLY if they GIVE t instead of beta-hat and se
+t1_t     <- NA        # <-- CHANGE  optional  THEY GIVE YOU t? Type it HERE (t1_b / t1_se are then ignored). Still fill df (or n and K)
 # >> ANSWERS: nothing to change below
 if (!is.na(t1_n) && !is.na(t1_k)) t1_df <- t1_n - t1_k - 1
 t1_tt <- if (!is.na(t1_t)) t1_t else (t1_b - t1_h0) / t1_se
@@ -1924,10 +1925,10 @@ part("critical values c (use the one for YOUR H1)")
 ans(sprintf("H1: b > a   c = qt(1 - %g, %g)  (right tail)", t1_alpha, t1_df), t1_cR)
 ans(sprintf("H1: b < a   c = qt(%g, %g)  (left tail, NEGATIVE)", t1_alpha, t1_df), t1_cL)
 ans(sprintf("H1: b != a  c = qt(1 - %g/2, %g)  (two-sided, +/-)", t1_alpha, t1_df), t1_c2)
-part("p-values")
-ans4("p, H1: b > a   = pt(t, df, lower.tail = FALSE)", t1_pR)
-ans4("p, H1: b < a   = pt(t, df)", t1_pL)
-ans4("p, H1: b != a  = 2 * pt(-abs(t), df)", t1_p2)
+part("p-values: TWO-SIDED (!=, 'any effect', 'differs') -> the  p, H1: b != a  line")
+ans4("p, H1: b > a   ONE-sided RIGHT p-value ('increases')", t1_pR)
+ans4("p, H1: b < a   ONE-sided LEFT p-value ('reduces')", t1_pL)
+ans4("p, H1: b != a  TWO-SIDED p-value (!=, any effect)", t1_p2)
 part("decisions")
 t1_dec <- c(greater = if (t1_tt > t1_cR) sprintf("REJECT H0: t = %.2f > c = %.2f", t1_tt, t1_cR) else sprintf("fail to reject H0: t = %.2f is not > c = %.2f", t1_tt, t1_cR),
             less    = if (t1_tt < t1_cL) sprintf("REJECT H0: t = %.2f < c = %.2f", t1_tt, t1_cL) else sprintf("fail to reject H0: t = %.2f is not < c = %.2f", t1_tt, t1_cL),
