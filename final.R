@@ -464,6 +464,15 @@ GO <- function(tag) {
   if (has("(ols|regression|fitted) line is|y-hat = -?[0-9]") && has("residual") && has("one observation|an observation|observation has|has x = |x = -?[0-9.]+ and y = ")) return(list(bonus = c(S8 = 2.5), gate = "numbers"))
   if (has("slope") && has("measured|rescaled|each value (of x )?is|multiplied by|divided by") && !has("sd\\(|standard deviation|standard error|se\\(|variance|log|data:")) return(list(bonus = c(U1 = 2.5, S3 = 1.5, U2 = 1), gate = "numbers"))
   if (has("e\\W{0,3}\\[\\W{0,3}x\\W{0,3}\\^\\W{0,3}2|e\\W{0,3}\\(\\W{0,3}x\\W{0,3}\\^\\W{0,3}2") && has("equals|is:|=\\s*$") && !has("-?[0-9]+\\.?[0-9]*\\s*(and|,)")) return(list(bonus = c(K19 = 2.5, S5 = 1), gate = "concept"))
+  # >> concept wordings (no calculation): Chapter 4 logic, heteroskedasticity, units
+  if (has("what does (this|that|the|a) (number|p-value|value|interval|result)? ?mean|what does (it|that|this) mean|what can you conclude about|which statement (is correct|best describes)|best describes the p-value|interpretation of a \\d+% confidence|interpret (a|the) (\\d+% )?confidence|not a correct statement|about the p-value|what is a p-value|meaning of (the )?p-value") &&
+      has("p-value|confidence interval|significan|fail to reject|reject|h0|h_0|null|alpha") && !has("\\bt\\W{0,4}=\\s*-?[0-9].*\\bc\\W{0,4}=\\s*-?[0-9]|find the|compute|calculate"))
+    return(list(bonus = c(K20 = 2.5, K16 = 1, T2 = 0.5), gate = "concept"))
+  if (has("probability that (the|a) .*test rejects|chance (that )?(the|a) test rejects|if h_?0 is true, what|differs? from zero in either|in either direction|which (alternative|h1|h_1)|which h\\W{0,3}1 fits|classical linear model|normally distributed|normality|theorem 4\\.[12]|t statistics? (behave|pile|drift)|how do the t|histogram of t|r (function|command) (gives|computes|for)|function computes a p-value|confidence interval for each coefficient in r|confint"))
+    return(list(bonus = c(K20 = 2.5, K16 = 1), gate = "concept"))
+  if (has("variance of the (error|u)( term)? (changes|depends|grows|is not constant)|spread .* (grows|changes) with|heteroskedastic")) return(list(bonus = c(K6 = 2.5), gate = "concept"))
+  if (has("measured in [^.?]* instead of|re-?measured") && has("slope and|r-?squared|r\\^?2|intercept and") && !has("[0-9]+\\.[0-9]+|data:")) return(list(bonus = c(K8 = 2.5, S3 = 1), gate = "concept"))
+  if (has("correlation (coefficient )?(of|between [^.?]* is) -?0?\\.[0-9]+") && has("means? what|what does (this|it) (imply|mean)|imply about")) return(list(bonus = c(K19 = 2.5), gate = "concept"))
   # >> chapter 4 (t-tests, p-values, CIs) wordings: PS13-PS15, final study guide
   t4 <- has("t\\W{0,4}-?\\s?stat|\\bh_?\\{?0\\b|h_0|\\bh_?\\{?1\\b|h_1|null|reject|significan|alpha|critical value|p-value|confidence interval|\\bdf\\b|degrees of freedom|one-sided|two-sided|alternative")
   if (t4 && has("what do you conclude|which conclusions? (is|are) correct|which statement is correct|conclude at") && has("\\bt\\W{0,4}=\\s*-?[0-9]") && has("\\bc\\W{0,4}=\\s*-?[0-9]"))
@@ -2004,7 +2013,7 @@ pick("[K7] LARGER Var", "larger sigma^2, smaller sample, x bunched together. NOT
 pick("[K7] SST_x LARGER", "more observations, x MORE spread out (bigger S_x). sigma^2 does NOT change SST_x")
 pick("[K7] SST_x SMALLER", "fewer observations, x bunched together. All x the same -> SST_x = 0 (SLR.3 fails)")
 pick("[K7] sigma^2 (error variance) larger", "more noise in u (other factors matter more). n and spread of x do NOT change it")
-pick("[K7] MLR Var(bj) / se LARGER", "larger sigma^2, smaller SST_j, HIGHER R_j^2 (x_j more correlated with the other x's)")
+pick("[K7] MLR Var(bj) / se LARGER", "SELECT ALL: larger sigma^2, smaller SST_j (less variation in x_j), HIGHER R_j^2 (x_j more related to the other x's). NOT a larger beta_j, NOT a larger sample")
 pick("[K7] MLR Var(bj) / se SMALLER", "smaller sigma^2, bigger sample / more spread in x_j, LOWER R_j^2")
 pick("[K7] why prefer SMALLER Var", "estimates cluster tighter around beta, so any ONE sample is more likely to be close")
 ## [K8] units questions (PS8 #15, PS9 #1, Q8 #1) ----
@@ -2021,7 +2030,7 @@ pick("[K10] FALSE", "cov(Y, residuals) = 0; every residual 0 in big samples")
 pick("[K10] sum of x * residual", "always 0 (each x uncorrelated with the residuals in the sample)")
 pick("[K10] add an x, R^2", "NEVER falls (OLS could set the new beta to 0). High R^2 says nothing about bias")
 ## [K11] "Which violate MLR3 (no perfect collinearity)? Select all" (PS11 #7) ----
-pick("[K11] VIOLATE", "more x's than observations; x3 = x1 + x2 exactly; same variable in 2 units")
+pick("[K11] VIOLATE", "n < k + 1 (e.g. 3 x's on 3 observations); x3 = x1 + x2 exactly (total = parts); same variable in 2 units; shares that add to 1")
 pick("[K11] FINE", "highly but NOT perfectly correlated x's (0.95 is fine); educ AND educ^2 (not LINEAR, so fine)")
 ## [K12] "Which makes MLR4 fail / X endogenous?" (PS11 #9) ----
 pick("[K12] MLR4 fails", "a variable that affects Y AND is correlated with X1 is left out (or wrong functional form)")
@@ -2069,6 +2078,7 @@ pick("[K19] E[c], E[aX + b]", "E[c] = c; E[aX + b] = a E[X] + b; E[aX + bY] = a 
 pick("[K19] Var(X)", "E[X^2] - (E[X])^2;  Var(aX + b) = a^2 Var(X);  Var(X + b) = Var(X);  sd = sqrt(Var)")
 pick("[K19] independent X, Y", "Cov(X,Y) = 0 and Var(X + Y) = Var(X) + Var(Y)")
 pick("[K19] E[Y | X = x]", "the average of Y among observations with X = x")
+pick("[K19] E[price | Rolls-Royce] vs Toyota", "E[Y | group] differs by group: the group with higher values (Rolls-Royce) has the larger conditional mean")
 pick("[K19] Y = b0 + b1 X + U", "Y = DEPENDENT; X = independent; U = factors OTHER than X; b1 = ceteris paribus effect of X on Y; b0 + b1X = part of Y explained by X (E[Y|X])")
 pick("[K19] zero conditional mean E[U|X] = 0", "the average of U does not depend on X  -> E[Y|X=x] = b0 + b1 x")
 pick("[K19] why ESTIMATE b0, b1", "they are population quantities; we only observe a sample")
