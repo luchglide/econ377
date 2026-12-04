@@ -4,6 +4,9 @@
 #   [T1] t-test from numbers   [T2] decision from given t / c / p   [T3] confidence interval
 #   [D12] t-test on real data (H0: b = a for ANY a, H1 >, <, !=, p-value, CI)   [K20] concepts
 # The 4 steps for every test:  H1 from the words -> t = (b - a)/se -> c from qt() -> compare.
+# INPUT LINES: every line marked '# <-- CHANGE' says REQUIRED (type it from the question) or optional
+#   (leave NA / leave it if the question doesn't give it). 'ONE OF 3' = type exactly one of those lines.
+#   Read the YOU TYPED box under each heading before you read an answer.
 # =======================================================================
 # =======================================================================
 # BEFORE YOU START: DO THESE 3 THINGS ONCE (with internet)
@@ -185,8 +188,8 @@ if (!.pk_ok("wooldridge") && !dir.exists("data"))
   cat("  !! No datasets: Session > Set Working Directory > To Source File Location, then run again.\n")
 cat("  RUN THE WHOLE FILE (Ctrl+Shift+Enter or the Source button), never pieces of it.\n")
 cat("---------------------\n")
-ans  <- function(label, x) cat(sprintf(">>> ANSWER %-50s -> %s\n", label, format(round(unname(x), 2), nsmall = 2)))
-ans4 <- function(label, x) cat(sprintf(">>> ANSWER %-50s -> %s\n", label, format(round(unname(x), 4), nsmall = 4)))
+ans  <- function(label, x) cat(sprintf(">>> ANSWER %-50s -> %s\n", label, sprintf("%.2f", unname(x)[1])))   # always plain decimals (no 1e-04)
+ans4 <- function(label, x) cat(sprintf(">>> ANSWER %-50s -> %s\n", label, sprintf("%.4f", unname(x)[1])))
 pick <- function(label, x) cat(sprintf(">>> PICK   %-50s -> %s\n", label, x))
 fit  <- function(formula, dname) {                                    # lm() with a plain-English check
   d <- get(dname); bad <- setdiff(all.vars(formula), names(d))
@@ -458,6 +461,9 @@ GO <- function(tag) {
   short <- has("\\bgiven\\b|\\bgave\\b|\\bwant\\b|\\bknow\\b|\\bneed\\b|\\bfind\\b")
   num <- short || grepl("(?<![a-z_^0-9.])-?[0-9]+(\\.[0-9]+)?(?![a-z_])", gsub("(!=|=|<|>)\\s*0(?![.0-9])", " ", s, perl = TRUE), perl = TRUE)
   if (has("ols criterion|criterion for fitting|interpretation of a slope coefficient|correlation (coefficient )?between x and y is -?0?\\.[0-9]+\\. what does")) return(list(bonus = c(K19 = 2.5), gate = "concept"))
+  if (has("(ols|regression|fitted) line is|y-hat = -?[0-9]") && has("residual") && has("one observation|an observation|observation has|has x = |x = -?[0-9.]+ and y = ")) return(list(bonus = c(S8 = 2.5), gate = "numbers"))
+  if (has("slope") && has("measured|rescaled|each value (of x )?is|multiplied by|divided by") && !has("sd\\(|standard deviation|standard error|se\\(|variance|log|data:")) return(list(bonus = c(U1 = 2.5, S3 = 1.5, U2 = 1), gate = "numbers"))
+  if (has("e\\W{0,3}\\[\\W{0,3}x\\W{0,3}\\^\\W{0,3}2|e\\W{0,3}\\(\\W{0,3}x\\W{0,3}\\^\\W{0,3}2") && has("equals|is:|=\\s*$") && !has("-?[0-9]+\\.?[0-9]*\\s*(and|,)")) return(list(bonus = c(K19 = 2.5, S5 = 1), gate = "concept"))
   # >> chapter 4 (t-tests, p-values, CIs) wordings: PS13-PS15, final study guide
   t4 <- has("t\\W{0,4}-?\\s?stat|\\bh_?\\{?0\\b|h_0|\\bh_?\\{?1\\b|h_1|null|reject|significan|alpha|critical value|p-value|confidence interval|\\bdf\\b|degrees of freedom|one-sided|two-sided|alternative")
   if (t4 && has("what do you conclude|which conclusions? (is|are) correct|which statement is correct|conclude at") && has("\\bt\\W{0,4}=\\s*-?[0-9]") && has("\\bc\\W{0,4}=\\s*-?[0-9]"))
@@ -788,12 +794,12 @@ cat("\n#################### PART 1 - REAL DATA ####################\n")
 ##   = mean(wage1$wage[wage1$female == 1])   (study guide, section 0)
 ## DEFAULTS: n 209 | mean of roe 17.18 | sd of roe 8.52 | correlation 0.11
 # >> YOUR NUMBERS: change these lines
-d0_data <- "ceosal1"     # <-- CHANGE  dataset name, in quotes
-d0_x    <- "roe"         # <-- CHANGE  the column the question is about
-d0_y    <- "salary"      # <-- CHANGE  a second column (only for correlation / covariance)
-d0_cut  <- 20            # <-- CHANGE  only for "how many have <column> above ___?"
-d0_by   <- "salary"      # <-- CHANGE  GROUP mean: the column that defines the group (e.g. "female")
-d0_val  <- NA            # <-- CHANGE  ... and its value (e.g. 1). NA = no group question
+d0_data <- "ceosal1"     # <-- CHANGE  REQUIRED  dataset name in quotes, e.g. "wage1"
+d0_x    <- "roe"         # <-- CHANGE  REQUIRED  the column the question asks about, spelled exactly as in the data (lowercase), in quotes
+d0_y    <- "salary"      # <-- CHANGE  optional  a 2nd column, only for "correlation / covariance of A and B" (else leave it)
+d0_cut  <- 20            # <-- CHANGE  optional  only for "how many have <column> above ___?"
+d0_by   <- "salary"      # <-- CHANGE  optional  GROUP mean: the 0/1 column that defines the group, e.g. "female", "married"
+d0_val  <- NA            # <-- CHANGE  optional  the group value: 1 (women, married...) or 0 (men, unmarried...). NA = not a group question
 # >> ANSWERS: nothing to change below
 blk("D0", sprintf("summary of %s in %s", d0_x, d0_data))
 .you_typed("D0")
@@ -831,12 +837,12 @@ if (!is.na(d0_val) && !is.null(d0_df[[d0_by]])) { d0_g <- d0_df[[d0_by]] == d0_v
 ## "FALLS by 300" = from 300 to 0 (NOT from -300 to 0, which is a rise).
 ## DEFAULTS: slope 0.18 | prediction 6.76 | change 2.31 | R^2 12.03% | row 12 residual 3.14
 # >> YOUR NUMBERS: change these lines
-d1_data    <- "wage1"          # <-- CHANGE  dataset name, in quotes
-d1_formula <- wage ~ tenure    # <-- CHANGE  y ~ x  (formula only: no lm(), no dataset name)
-d1_at      <- 10               # <-- CHANGE  prediction: "predicted y when x = ___"
-d1_from    <- 3                # <-- CHANGE  change: x goes FROM ___ ...
-d1_to      <- 16               # <-- CHANGE  ... TO ___
-d1_row     <- 12               # <-- CHANGE  residual of row number ___
+d1_data    <- "wage1"          # <-- CHANGE  REQUIRED  dataset name in quotes
+d1_formula <- wage ~ tenure    # <-- CHANGE  REQUIRED  y ~ x, exactly as in the question (no lm(), no data =)
+d1_at      <- 10               # <-- CHANGE  optional  "predicted y when x = ___": that x value
+d1_from    <- 3                # <-- CHANGE  optional  "change when x goes from ___ to ___": the FROM value ...
+d1_to      <- 16               # <-- CHANGE  optional  ... and the TO value
+d1_row     <- 12               # <-- CHANGE  optional  "residual of the worker in row ___": that row number
 # >> ANSWERS: nothing to change below
 d1_reg <- fit(d1_formula, d1_data); d1_b <- coef(d1_reg)
 d1_yn <- all.vars(d1_formula)[1]; d1_xn <- all.vars(d1_formula)[2]
@@ -864,11 +870,11 @@ ans("n (observations used)", nobs(d1_reg))
 ## y times c -> slope times c.  x times c -> slope divided by c.  R^2 never changes.
 ## DEFAULT: new slope 15.47
 # >> YOUR NUMBERS: change these lines
-d2_data   <- "ceosal1"   # <-- CHANGE  dataset name, in quotes
-d2_y      <- "salary"    # <-- CHANGE  y column
-d2_x      <- "sales"     # <-- CHANGE  x column
-d2_ytimes <- 1000        # <-- CHANGE  what y is MULTIPLIED by (1 = y unchanged)
-d2_xtimes <- 1           # <-- CHANGE  what x is MULTIPLIED by (1 = x unchanged; divided by 100 -> 1/100)
+d2_data   <- "ceosal1"   # <-- CHANGE  REQUIRED  dataset name in quotes
+d2_y      <- "salary"    # <-- CHANGE  REQUIRED  y column name in quotes
+d2_x      <- "sales"     # <-- CHANGE  REQUIRED  x column name in quotes
+d2_ytimes <- 1000        # <-- CHANGE  REQUIRED  what every y is MULTIPLIED by (thousands -> dollars: 1000; unchanged: 1)
+d2_xtimes <- 1           # <-- CHANGE  REQUIRED  what every x is MULTIPLIED by (dollars -> thousands: 1/1000; unchanged: 1)
 # >> ANSWERS: nothing to change below
 blk("D2", sprintf("%s on %s (%s), y x %g, x x %g", d2_y, d2_x, d2_data, d2_ytimes, d2_xtimes))
 .you_typed("D2")
@@ -885,9 +891,9 @@ pick("R^2", "unchanged (rescaling never changes R^2)")
 ##   predicted wage change with 10 more years of experience?"   (PS8 #21, PS9 #6)
 ## DEFAULT: 4.36%
 # >> YOUR NUMBERS: change these lines
-d3_data    <- "wage1"              # <-- CHANGE  dataset name, in quotes
-d3_formula <- log(wage) ~ exper    # <-- CHANGE  log(y) ~ x  (formula only: no lm(), no dataset name)
-d3_dx      <- 10                   # <-- CHANGE  change in x, in x's units (falls = negative)
+d3_data    <- "wage1"              # <-- CHANGE  REQUIRED  dataset name in quotes
+d3_formula <- log(wage) ~ exper    # <-- CHANGE  REQUIRED  log(y) ~ x (log on the LEFT only)
+d3_dx      <- 10                   # <-- CHANGE  REQUIRED  how much x changes, in x's own units (falls = negative)
 # >> ANSWERS: nothing to change below
 d3_reg <- fit(d3_formula, d3_data); d3_b <- coef(d3_reg)[2]
 d3_yn <- all.vars(d3_formula)[1]; d3_xn <- all.vars(d3_formula)[2]
@@ -903,9 +909,9 @@ ans(sprintf("  EXACT version (ONLY if the question says exact)"), 100 * (exp(d3_
 ##   dollars does predicted salary change when sales rise by 10%?"   (PS9 #7)
 ## DEFAULT: 26.29 (in y's units: $1000s)
 # >> YOUR NUMBERS: change these lines
-d4_data    <- "ceosal1"              # <-- CHANGE  dataset name, in quotes
-d4_formula <- salary ~ log(sales)    # <-- CHANGE  y ~ log(x)  (formula only: no lm(), no dataset name)
-d4_pctx    <- 10                     # <-- CHANGE  % change in x (falls = negative)
+d4_data    <- "ceosal1"              # <-- CHANGE  REQUIRED  dataset name in quotes
+d4_formula <- salary ~ log(sales)    # <-- CHANGE  REQUIRED  y ~ log(x) (log on the RIGHT only)
+d4_pctx    <- 10                     # <-- CHANGE  REQUIRED  the PERCENT change in x: "rise 10%" -> 10, "fall 5%" -> -5
 # >> ANSWERS: nothing to change below
 d4_reg <- fit(d4_formula, d4_data); d4_b <- coef(d4_reg)[2]
 d4_yn <- all.vars(d4_formula)[1]; d4_xn <- all.vars(d4_formula)[2]
@@ -921,9 +927,9 @@ ans(sprintf("change in %s (its units) when %s %+g%%", d4_yn, d4_xn, d4_pctx), d4
 ## "Constant elasticity model" also means log-log. The slope IS the elasticity.
 ## DEFAULT: 0.31%
 # >> YOUR NUMBERS: change these lines
-d5_data    <- "bwght"                     # <-- CHANGE  dataset name, in quotes
-d5_formula <- log(bwght) ~ log(faminc)    # <-- CHANGE  log(y) ~ log(x)  (formula only: no lm(), no dataset name)
-d5_pctx    <- 15                          # <-- CHANGE  % change in x (falls = negative)
+d5_data    <- "bwght"                     # <-- CHANGE  REQUIRED  dataset name in quotes
+d5_formula <- log(bwght) ~ log(faminc)    # <-- CHANGE  REQUIRED  log(y) ~ log(x) (logs on BOTH sides)
+d5_pctx    <- 15                          # <-- CHANGE  REQUIRED  the PERCENT change in x: "rise 10%" -> 10
 # >> ANSWERS: nothing to change below
 d5_reg <- fit(d5_formula, d5_data); d5_b <- coef(d5_reg)[2]
 d5_yn <- all.vars(d5_formula)[1]; d5_xn <- all.vars(d5_formula)[2]
@@ -939,8 +945,8 @@ ans(sprintf("%% change in %s when %s %+g%%", d5_yn, d5_xn, d5_pctx), d5_b * d5_p
 ##   the regression)?" / "SST_X for educ?" / "compute se(b1) by hand"   (PS9 #18-19, PS10 #10)
 ## DEFAULTS: sigma-hat 3.38 | SST_x 4025.43 | se 0.05
 # >> YOUR NUMBERS: change these lines
-d6_data    <- "wage1"        # <-- CHANGE  dataset name, in quotes
-d6_formula <- wage ~ educ    # <-- CHANGE  y ~ x  (formula only: no lm(), no dataset name)
+d6_data    <- "wage1"        # <-- CHANGE  REQUIRED  dataset name in quotes
+d6_formula <- wage ~ educ    # <-- CHANGE  REQUIRED  y ~ x (ONE x only; several x's -> use [D14])
 # >> ANSWERS: nothing to change below
 if (length(attr(terms(d6_formula), "term.labels")) > 1)
   stop("\n  [D6] is for ONE x (simple regression). Your formula has several x's.\n  For the se of one coefficient in a MULTIPLE regression use [D14]: GO(\"D14\").\n  (D6 would leave out the (1 - R_j^2) part and give the wrong se.)", call. = FALSE)
@@ -965,10 +971,10 @@ ans4("check: R's Std. Error for the slope", summary(d6_reg)$coefficients[2, 2])
 ## Values go in the SAME ORDER as the x's in the formula. "Holding fixed" = change of 0.
 ## DEFAULTS: prediction 7.16 | change 0.22
 # >> YOUR NUMBERS: change these lines
-d7_data    <- "wage1"                      # <-- CHANGE  dataset name, in quotes
-d7_formula <- wage ~ educ + exper + tenure # <-- CHANGE  y ~ x1 + x2 + ...  (formula only: no lm(), no dataset name)
-d7_at      <- c(16, 5, 2)                  # <-- CHANGE  prediction: the x VALUES, formula order
-d7_dx      <- c(0, 10, 0)                  # <-- CHANGE  change: how much each x CHANGES (fixed = 0)
+d7_data    <- "wage1"                      # <-- CHANGE  REQUIRED  dataset name in quotes
+d7_formula <- wage ~ educ + exper + tenure # <-- CHANGE  REQUIRED  y ~ x1 + x2 + ... in the order the question lists them
+d7_at      <- c(16, 5, 2)                  # <-- CHANGE  optional  prediction: one VALUE per x, in the SAME order as the formula
+d7_dx      <- c(0, 10, 0)                  # <-- CHANGE  optional  change: how much EACH x changes, formula order; "holding fixed" -> 0
 # >> ANSWERS: nothing to change below
 d7_reg <- fit(d7_formula, d7_data); d7_b <- coef(d7_reg)
 d7_xn <- names(d7_b)[-1]; d7_yn <- all.vars(d7_formula)[1]
@@ -988,10 +994,10 @@ ans("R^2", summary(d7_reg)$r.squared)
 ## "In dollars" with log(y) -> exp() of the predicted log. That's the DOLLARS line.
 ## DEFAULTS: 3.03% | predicted log(wage) 1.50 | $4.46
 # >> YOUR NUMBERS: change these lines
-d8_data    <- "wage1"                           # <-- CHANGE  dataset name, in quotes
-d8_formula <- log(wage) ~ educ + exper + tenure # <-- CHANGE  log(y) ~ x1 + x2 + ...  (formula only: no lm(), no dataset name)
-d8_dx      <- c(0, 2, 1)                        # <-- CHANGE  % question: how much each x CHANGES (fixed = 0)
-d8_at      <- c(12, 10, 3)                      # <-- CHANGE  dollars question: the x VALUES, formula order
+d8_data    <- "wage1"                           # <-- CHANGE  REQUIRED  dataset name in quotes
+d8_formula <- log(wage) ~ educ + exper + tenure # <-- CHANGE  REQUIRED  log(y) ~ x1 + x2 + ... in the question's order
+d8_dx      <- c(0, 2, 1)                        # <-- CHANGE  optional  % question: how much EACH x changes, formula order (fixed -> 0)
+d8_at      <- c(12, 10, 3)                      # <-- CHANGE  optional  dollars question: one VALUE per x, formula order
 # >> ANSWERS: nothing to change below
 d8_reg <- fit(d8_formula, d8_data); d8_b <- coef(d8_reg)
 d8_xn <- names(d8_b)[-1]; d8_yn <- all.vars(d8_formula)[1]
@@ -1010,8 +1016,8 @@ ans(sprintf("predicted %s in DOLLARS = exp(%.3f)", d8_yn, d8_lp), exp(d8_lp))
 ##   and hsGPA = mean(hsGPA). Why is it the same as mean(colGPA)?"   (PS11 #5)
 ## Why: the OLS line always passes through the point of means.   DEFAULT: 3.06
 # >> YOUR NUMBERS: change these lines
-d9_data    <- "gpa1"                 # <-- CHANGE  dataset name, in quotes
-d9_formula <- colGPA ~ ACT + hsGPA   # <-- CHANGE  y ~ x1 + x2 + ...  (formula only: no lm(), no dataset name)
+d9_data    <- "gpa1"                 # <-- CHANGE  REQUIRED  dataset name, in quotes
+d9_formula <- colGPA ~ ACT + hsGPA   # <-- CHANGE  REQUIRED  y ~ x1 + x2 + ...  (formula only: no lm(), no dataset name)
 # >> ANSWERS: nothing to change below
 d9_reg <- fit(d9_formula, d9_data); d9_mf <- model.frame(d9_reg)
 d9_xbar <- colMeans(d9_mf[-1]); d9_yn <- all.vars(d9_formula)[1]
@@ -1030,10 +1036,10 @@ ans(sprintf("mean of %s (always the same number)", d9_yn), mean(d9_mf[[1]]))
 # >> YOUR NUMBERS: change these lines
 ## Each line is ONE column name in quotes (no ~, no lm()). Capitals matter: "colGPA", "ACT".
 ## Reading delta1 = "slope from lm(hsGPA ~ ACT)": the LEFT name (hsGPA) is x2, the RIGHT name (ACT) is x1.
-d10_data <- "bwght"     # <-- CHANGE  dataset name, in quotes
-d10_y    <- "bwght"     # <-- CHANGE  y: the dependent variable of the MAIN regression
-d10_x1   <- "cigs"      # <-- CHANGE  x1: the variable whose slope they ask about (in BOTH regressions)
-d10_x2   <- "faminc"    # <-- CHANGE  x2: the variable that gets added / left out
+d10_data <- "bwght"     # <-- CHANGE  REQUIRED  dataset name in quotes
+d10_y    <- "bwght"     # <-- CHANGE  REQUIRED  y: the dependent variable (left side of the MAIN regression)
+d10_x1   <- "cigs"      # <-- CHANGE  REQUIRED  x1: the variable in BOTH regressions (the one whose slope they ask about)
+d10_x2   <- "faminc"    # <-- CHANGE  REQUIRED  x2: the variable added / left out (on the LEFT of the delta regression)
 # >> ANSWERS: nothing to change below
 d10_df <- get(d10_data)
 for (d10_v in c(d10_y, d10_x1, d10_x2)) if (!grepl("^log\\(\\w+\\)$", d10_v) && !(d10_v %in% names(d10_df)))
@@ -1072,13 +1078,13 @@ pick("coefficient on the exact combination", "NA (dropped: perfect collinearity,
 ## R's "t value" column ONLY tests a = 0. For H0: b = a, use the t = (b - a) / se line below.
 ## DEFAULTS (Example 4.1): t 2.39 | c 1.65 -> reject for H1: b_exper > 0
 # >> YOUR NUMBERS: change these lines
-d12_data    <- "wage1"                           # <-- CHANGE  dataset name, in quotes
-d12_formula <- log(wage) ~ educ + exper + tenure # <-- CHANGE  the regression  (formula only: no lm(), no dataset name)
-d12_var     <- "exper"                           # <-- CHANGE  the variable being tested, in quotes (log(sales) -> "log(sales)")
-d12_h0      <- 0                                 # <-- CHANGE  a, the number in H0 (usually 0; "proportional" -> 1)
-d12_alpha   <- 0.05                              # <-- CHANGE  significance level (5% = 0.05)
-d12_h1      <- "greater"                         # <-- CHANGE  "greater", "less", or "two"
-d12_level   <- 0.95                              # <-- CHANGE  confidence level for the CI
+d12_data    <- "wage1"                           # <-- CHANGE  REQUIRED  dataset name in quotes
+d12_formula <- log(wage) ~ educ + exper + tenure # <-- CHANGE  REQUIRED  the regression, e.g. log(wage) ~ educ + exper (no lm(), no data =)
+d12_var     <- "exper"                           # <-- CHANGE  REQUIRED  the variable being tested, in quotes, as in the formula ("log(sales)" if logged)
+d12_h0      <- 0                                 # <-- CHANGE  REQUIRED  a = the number in H0. "H0: beta = 0" -> 0; "= 1" or "proportional" -> 1; "= -1" -> -1
+d12_alpha   <- 0.05                              # <-- CHANGE  REQUIRED  significance level: 5% -> 0.05, 1% -> 0.01, 10% -> 0.10
+d12_h1      <- "greater"                         # <-- CHANGE  REQUIRED  "greater" (increases / raises / positive), "less" (reduces / lowers), "two" (any effect / differs)
+d12_level   <- 0.95                              # <-- CHANGE  optional  confidence level for the CI: 95% -> 0.95, 99% -> 0.99
 # >> ANSWERS: nothing to change below
 d12_reg <- fit(d12_formula, d12_data); d12_s <- summary(d12_reg)$coefficients
 if (!d12_var %in% rownames(d12_s)) stop(sprintf("[D12] '%s' is not a row of the coefficient table. Rows are: %s", d12_var, paste(rownames(d12_s), collapse = ", ")), call. = FALSE)
@@ -1119,15 +1125,18 @@ ans("sigma-hat = standard error of the REGRESSION", summary(d12_reg)$sigma)
 ##   SST_j  = sum((x_j - mean(x_j))^2), on the SAME rows the regression used (NA rows dropped)
 ## DEFAULTS (PS12): df 84 | sigma-hat 59.83 | SST_j 61.59 | R_j^2 0.28 | se 9.01
 # >> YOUR NUMBERS: change these lines
-d14_data    <- "hprice1"                       # <-- CHANGE  dataset name, in quotes
-d14_formula <- price ~ sqrft + bdrms + lotsize # <-- CHANGE  the full regression  (formula only: no lm(), no dataset name)
-d14_xj      <- "bdrms"                         # <-- CHANGE  x_j: the variable whose se they want, in quotes
+d14_data    <- "hprice1"                       # <-- CHANGE  REQUIRED  dataset name in quotes
+d14_formula <- price ~ sqrft + bdrms + lotsize # <-- CHANGE  REQUIRED  the FULL regression with all x's (no lm(), no data =)
+d14_xj      <- "bdrms"                         # <-- CHANGE  REQUIRED  x_j = the variable whose se / R_j^2 / SST_j they want, in quotes
 # >> ANSWERS: nothing to change below
 d14_reg <- fit(d14_formula, d14_data); d14_mf <- model.frame(d14_reg)   # rows actually used
 d14_others <- setdiff(names(d14_mf)[-1], d14_xj)
 d14_SSR <- sum(resid(d14_reg)^2); d14_df <- d14_reg$df.residual; d14_sig <- sqrt(d14_SSR / d14_df)
-d14_x <- d14_mf[[d14_xj]]; d14_SST <- sum((d14_x - mean(d14_x))^2)
-d14_R2 <- summary(lm(reformulate(d14_others, d14_xj), data = d14_mf))$r.squared
+d14_X <- model.matrix(d14_reg)                                          # the regression's own columns (log(sales) etc.)
+if (!d14_xj %in% colnames(d14_X)) stop(sprintf("[D14] d14_xj = '%s' is not one of the regression's variables: %s", d14_xj, paste(colnames(d14_X)[-1], collapse = ", ")), call. = FALSE)
+d14_others <- setdiff(colnames(d14_X), c("(Intercept)", d14_xj))
+d14_x <- d14_X[, d14_xj]; d14_SST <- sum((d14_x - mean(d14_x))^2)
+d14_R2 <- if (length(d14_others)) summary(lm(d14_x ~ d14_X[, d14_others]))$r.squared else 0
 blk("D14", sprintf("se of the %s coefficient in %s (%s)", d14_xj, deparse(d14_formula), d14_data))
 .you_typed("D14")
 ans(sprintf("n (rows used) = %d,  K = %d slopes", nobs(d14_reg), length(coef(d14_reg)) - 1), nobs(d14_reg))
@@ -1174,15 +1183,15 @@ cat("\n#################### PART 2 - NUMBERS IN THE QUESTION ###################
 ##   / "n = 44, S_y^2 = 7. Find SST." / "What fraction is UNEXPLAINED?"   (Exam I Q24-25, PS8 #9-10)
 ## SST = SSE + SSR      R^2 = SSE / SST      SST = (n - 1) x (sample variance of y)
 ## SSE = EXPLAINED.  SSR = RESIDUAL (unexplained).   DEFAULT (Exam I Q25): SSR 615.00
-# >> YOUR NUMBERS: type what's GIVEN, leave the rest NA
-s1_SST <- NA     # <-- CHANGE  total sum of squares
-s1_SSE <- 135    # <-- CHANGE  EXPLAINED sum of squares
-s1_SSR <- NA     # <-- CHANGE  RESIDUAL sum of squares
-s1_R2  <- 0.18   # <-- CHANGE  R^2 as a decimal (18% -> 0.18)
-s1_n   <- NA     # <-- CHANGE  n, if given
-s1_S2y <- NA     # <-- CHANGE  sample VARIANCE of y, if given
-s1_Sy  <- NA     # <-- CHANGE  OR the sample SD of y (gets squared for you)
-s1_k   <- NA     # <-- CHANGE  number of slopes k (only for ADJUSTED R^2)
+# >> YOUR NUMBERS: give exactly ONE of sigma / sigma^2 / SSR, and ONE of SST_x / x values / S_x / S_x^2. The rest NA.
+s1_SST <- NA     # <-- CHANGE  optional  SST, total sum of squares (type only what the question gives)
+s1_SSE <- 135    # <-- CHANGE  optional  SSE, the EXPLAINED sum of squares
+s1_SSR <- NA     # <-- CHANGE  optional  SSR, the RESIDUAL (unexplained) sum of squares
+s1_R2  <- 0.18   # <-- CHANGE  optional  R^2 as a decimal (18% -> 0.18)
+s1_n   <- NA     # <-- CHANGE  optional  n, number of observations
+s1_S2y <- NA     # <-- CHANGE  optional  sample VARIANCE of y, S_y^2
+s1_Sy  <- NA     # <-- CHANGE  optional  OR the sample SD of y, S_y (squared for you)
+s1_k   <- NA     # <-- CHANGE  optional  number of slopes k (only for ADJUSTED R^2)
 # >> ANSWERS: nothing to change below
 if (is.na(s1_S2y) && !is.na(s1_Sy)) s1_S2y <- s1_Sy^2
 s1_given <- c(SST = !is.na(s1_SST), SSE = !is.na(s1_SSE), SSR = !is.na(s1_SSR), R2 = !is.na(s1_R2))
@@ -1216,16 +1225,16 @@ if (!is.na(s1_n) && !is.na(s1_k)) ans("ADJUSTED R^2 = 1 - (1-R^2)(n-1)/(n-k-1)",
 ## !! Multiple regression with R_j^2? Type it in s2_Rj2, or the (1 - R_j^2) part is skipped.
 ## DEFAULT (PS9 #16): se 1.82
 # >> YOUR NUMBERS: type what's GIVEN, leave the rest NA
-s2_sigma  <- NA     # <-- CHANGE  error SD: sigma or sigma-hat
-s2_sigma2 <- NA     # <-- CHANGE  OR error VARIANCE: sigma^2 or sigma^2-hat
-s2_SSR    <- 437    # <-- CHANGE  OR SSR (then sigma^2-hat = SSR / (n - k - 1))
-s2_n      <- 13     # <-- CHANGE  n
-s2_k      <- 1      # <-- CHANGE  number of slopes (1 = simple regression)
-s2_SSTx   <- 12     # <-- CHANGE  SST_x, if given
-s2_x      <- NULL   # <-- CHANGE  OR the raw x values, e.g. c(3, 4, 7, 8, 9)
-s2_SX     <- NA     # <-- CHANGE  OR the sample SD of x, S_x (gets squared)
-s2_SX2    <- NA     # <-- CHANGE  OR the sample VARIANCE of x, S_x^2
-s2_Rj2    <- 0      # <-- CHANGE  multiple regression only: R^2 of x_j on the other x's
+s2_sigma  <- NA     # <-- CHANGE  ONE OF 3: sigma or sigma-hat (the error SD / 'standard error of the regression')
+s2_sigma2 <- NA     # <-- CHANGE  ONE OF 3: OR sigma^2 (the error VARIANCE)
+s2_SSR    <- 437    # <-- CHANGE  ONE OF 3: OR SSR (then sigma^2-hat = SSR / (n - k - 1)). Not given? NA
+s2_n      <- 13     # <-- CHANGE  REQUIRED with SSR, S_x or S_x^2: n = number of observations
+s2_k      <- 1      # <-- CHANGE  REQUIRED with SSR: k = number of x's (slopes), NOT counting the intercept. Simple regression: 1
+s2_SSTx   <- 12     # <-- CHANGE  ONE OF 4: SST_x (or SST_j) if given. Not given? NA
+s2_x      <- NULL   # <-- CHANGE  ONE OF 4: OR the raw x values, e.g. c(3, 4, 7, 8, 9) (else NULL)
+s2_SX     <- NA     # <-- CHANGE  ONE OF 4: OR the sample SD of x, S_x (squared for you)
+s2_SX2    <- NA     # <-- CHANGE  ONE OF 4: OR the sample VARIANCE of x, S_x^2
+s2_Rj2    <- 0      # <-- CHANGE  optional  multiple regression: R_j^2 (R^2 of x_j on the OTHER x's). Simple regression: 0
 # >> ANSWERS: nothing to change below
 blk("S2", "variance / sd / se of the slope")
 .you_typed("S2")
@@ -1248,7 +1257,6 @@ if (s2_Rj2 != 0) ans(sprintf("VIF = 1 / (1 - %g)", s2_Rj2), 1 / (1 - s2_Rj2))
 s2_var <- s2_sigma2 / (s2_SSTx * (1 - s2_Rj2))
 ans(sprintf("Var(b1) = %.4g / %.4g%s", s2_sigma2, s2_SSTx, if (s2_Rj2 != 0) sprintf(" x (1 - %g)", s2_Rj2) else ""), s2_var)
 ans("sd(b1) = se(b1) = sqrt(Var)", sqrt(s2_var))
-ans("se(b1) if the sample were 2x as large", sqrt(s2_var) / sqrt(2))
 
 ## ======================================================================
 ## [S3] UNITS SOLVER: rescale y and/or x in ANY of the 4 models -> new intercept, slope ----
@@ -1259,11 +1267,11 @@ ans("se(b1) if the sample were 2x as large", sqrt(s2_var) / sqrt(2))
 ## s3_cy / s3_cx = 1 means "this variable is not rescaled".
 ## R^2 NEVER changes.   DEFAULT (PS9 #3): intercept 10.27, slope 0.44
 # >> YOUR NUMBERS: change these lines
-s3_model <- "log-log"  # <-- CHANGE  "level-level" | "log-level" (log y) | "level-log" (log x) | "log-log"
-s3_b0    <- 3.36       # <-- CHANGE  original intercept (0 if not given)
-s3_b1    <- 0.44       # <-- CHANGE  original slope
-s3_cy    <- 1000       # <-- CHANGE  what y is MULTIPLIED by (1 = y unchanged)
-s3_cx    <- 1          # <-- CHANGE  what x is MULTIPLIED by (1 = x unchanged)
+s3_model <- "log-log"  # <-- CHANGE  REQUIRED  where the logs are: "level-level", "log-level" (log y), "level-log" (log x), "log-log"
+s3_b0    <- 3.36       # <-- CHANGE  REQUIRED  the original intercept (0 if not given)
+s3_b1    <- 0.44       # <-- CHANGE  REQUIRED  the original slope
+s3_cy    <- 1000       # <-- CHANGE  REQUIRED  what every y is MULTIPLIED by (1 = y not rescaled)
+s3_cx    <- 1          # <-- CHANGE  REQUIRED  what every x is MULTIPLIED by (1 = x not rescaled; dollars -> thousands = 1/1000)
 # >> ANSWERS: nothing to change below
 s3_new <- switch(s3_model,
   "level-level" = c(s3_cy * s3_b0, s3_cy * s3_b1 / s3_cx),
@@ -1283,11 +1291,11 @@ pick("what changed", paste(ifelse(abs(s3_new[1] - s3_b0) > 1e-9, "intercept CHAN
 ## log on y -> answer in PERCENT.  log on x -> x moves in PERCENT.
 ## DEFAULTS (slope 0.083): level 0.08 | log-level 8.30% | level-log 0.01 | log-log 0.83%
 # >> YOUR NUMBERS: change these lines
-s4_b    <- 0.083   # <-- CHANGE  the slope
-s4_dx   <- 1       # <-- CHANGE  change in x in x's UNITS (log-level, level-level; falls = negative)
-s4_pctx <- 10      # <-- CHANGE  change in x in PERCENT (level-log, log-log; falls = negative)
-s4_old  <- NA      # <-- CHANGE  ONLY for "a rate went from 5.6% to 6.6%": the rate BEFORE
-s4_new  <- NA      # <-- CHANGE  ... and the rate AFTER
+s4_b    <- 0.083   # <-- CHANGE  REQUIRED  the slope from the question (keep its sign)
+s4_dx   <- 1       # <-- CHANGE  REQUIRED for x in UNITS (log-level / level-level): how much x changes (falls = negative)
+s4_pctx <- 10      # <-- CHANGE  REQUIRED for log(x) models: the PERCENT change in x ("rises 10%" -> 10, "falls 8%" -> -8)
+s4_old  <- NA      # <-- CHANGE  optional  ONLY for "a rate went from 5.6% to 6.6%": the rate BEFORE
+s4_new  <- NA      # <-- CHANGE  optional  ... and the rate AFTER
 # >> ANSWERS: nothing to change below
 blk("S4", sprintf("reading a slope of %g", s4_b))
 .you_typed("S4")
@@ -1310,11 +1318,11 @@ if (!is.na(s4_old) && !is.na(s4_new)) {
 ## Four PARTS below; change only the part your question is about.
 ## DEFAULTS (Exam I): sd(3X - 2) 12.73 | Var(2X - 2Y) 79.20 | Cor -0.43 | E[3Y + 4] 46.00
 # >> PART A: one variable X and a transform aX + b
-s5_EX   <- 3     # <-- CHANGE  E[X]
-s5_EX2  <- 27    # <-- CHANGE  E[X^2]
-s5_VarX <- NA    # <-- CHANGE  OR Var(X) directly (then E[X^2] is ignored)
-s5_a    <- 3     # <-- CHANGE  a in aX + b (the number in front of X, with its sign)
-s5_b    <- -2    # <-- CHANGE  b in aX + b
+s5_EX   <- 3     # <-- CHANGE  PART A  E[X] (the mean of X)
+s5_EX2  <- 27    # <-- CHANGE  PART A  E[X^2] (NOT Var)
+s5_VarX <- NA    # <-- CHANGE  PART A  OR Var(X) if they give the variance directly (then E[X^2] is ignored)
+s5_a    <- 3     # <-- CHANGE  PART A  a in aX + b: the number in front of X, sign included ("4 - 2X" -> -2)
+s5_b    <- -2    # <-- CHANGE  PART A  b in aX + b: the added constant ("4 - 2X" -> 4)
 blk("S5", "probability")
 .you_typed("S5")
 part(sprintf("PART A: one variable X, transform %s", fx(s5_a, s5_b)))
@@ -1325,20 +1333,20 @@ ans(sprintf("E[%s]", fx(s5_a, s5_b)), s5_a * s5_EX + s5_b)
 ans(sprintf("Var(%s) = (%g)^2 x Var(X)", fx(s5_a, s5_b), s5_a), s5_a^2 * s5_VarX)
 ans(sprintf("sd(%s) = |%g| x sd(X)", fx(s5_a, s5_b), s5_a), abs(s5_a) * sqrt(s5_VarX))
 # >> PART B: two variables, Var(c1 X + c2 Y)
-s5_vx  <- 8      # <-- CHANGE  Var(X)
-s5_vy  <- 6      # <-- CHANGE  Var(Y)
-s5_cov <- -2.9   # <-- CHANGE  Cov(X, Y)
-s5_c1  <- 2      # <-- CHANGE  c1, the number in front of X
-s5_c2  <- -2     # <-- CHANGE  c2, the number in front of Y (a minus goes INTO c2)
+s5_vx  <- 8      # <-- CHANGE  PART B  Var(X)
+s5_vy  <- 6      # <-- CHANGE  PART B  Var(Y)
+s5_cov <- -2.9   # <-- CHANGE  PART B  Cov(X, Y), keep its sign
+s5_c1  <- 2      # <-- CHANGE  PART B  c1, the number in front of X in Var(c1 X + c2 Y)
+s5_c2  <- -2     # <-- CHANGE  PART B  c2, the number in front of Y ("2X - 3Y" -> -3: the minus goes INTO c2)
 part(sprintf("PART B: two variables, Var(X)=%g Var(Y)=%g Cov=%g", s5_vx, s5_vy, s5_cov))
 ans(sprintf("Var(%s%s%s)", fx(s5_c1, 0), if (isTRUE(s5_c2 < 0)) " - " else " + ", fx(abs(s5_c2), 0, "Y")),
     s5_c1^2 * s5_vx + s5_c2^2 * s5_vy + 2 * s5_c1 * s5_c2 * s5_cov)
 ans("Cor(X,Y) = Cov / (sd(X) sd(Y))", s5_cov / sqrt(s5_vx * s5_vy))
 pick("CHECK the sign", sprintf("this is Var(%s%s%s). Question says MINUS? then s5_c2 must be negative", fx(s5_c1, 0), if (isTRUE(s5_c2 < 0)) " - " else " + ", fx(abs(s5_c2), 0, "Y")))
 # >> PART C: a JOINT probability table of X and Y (one row per cell)
-s5_x <- c(1, 4, 5, 6)            # <-- CHANGE  the x column
-s5_y <- c(4, 7, 4, 2)            # <-- CHANGE  the y column
-s5_p <- c(0.1, 0.4, 0.3, 0.2)    # <-- CHANGE  the probability column
+s5_x <- c(1, 4, 5, 6)            # <-- CHANGE  PART C  joint table: the x column, row by row
+s5_y <- c(4, 7, 4, 2)            # <-- CHANGE  PART C  ... the y column, same rows
+s5_p <- c(0.1, 0.4, 0.3, 0.2)    # <-- CHANGE  PART C  ... the probability column, same rows
 part("PART C: joint probability table of X and Y")
 s5_EXt <- sum(s5_x * s5_p); s5_EYt <- sum(s5_y * s5_p)
 s5_Vx <- sum(s5_x^2 * s5_p) - s5_EXt^2; s5_Vy <- sum(s5_y^2 * s5_p) - s5_EYt^2
@@ -1348,10 +1356,10 @@ ans("table Var(X)", s5_Vx); ans("table Var(Y)", s5_Vy)
 ans("table Cov(X,Y) = E[XY] - E[X]E[Y]", s5_C); ans("table Cor(X,Y)", s5_C / sqrt(s5_Vx * s5_Vy))
 ans("table E[X^2]", sum(s5_x^2 * s5_p)); ans("population slope beta1 = Cov(X,Y) / Var(X)", s5_C / s5_Vx)
 # >> PART D: ONE variable Y with values and probabilities
-s5_v  <- c(6, 14, 34)        # <-- CHANGE  the values Y takes
-s5_pv <- c(0.5, 0.3, 0.2)    # <-- CHANGE  their probabilities
-s5_A  <- 3                   # <-- CHANGE  A in E[AY + B]
-s5_B  <- 4                   # <-- CHANGE  B in E[AY + B] / Var(AY + B). A probability missing? It is 1 minus the others.
+s5_v  <- c(6, 14, 34)        # <-- CHANGE  PART D  ONE variable: the values it takes
+s5_pv <- c(0.5, 0.3, 0.2)    # <-- CHANGE  PART D  ... their probabilities, same order (one missing? leave it off: it fills in 1 - others)
+s5_A  <- 3                   # <-- CHANGE  PART D  A in AY + B (1 if they just want E[Y] / Var(Y))
+s5_B  <- 4                   # <-- CHANGE  PART D  B in AY + B (0 if none). Only change the PART your question is about.
 if (length(s5_pv) == length(s5_v) - 1) { s5_pv <- c(s5_pv, 1 - sum(s5_pv))
   cat(sprintf("  !! one probability missing: filled in the LAST one as 1 - (the others) = %g. If a different one is missing, type all of them in order.\n", tail(s5_pv, 1))) }
 same_len(s5_v, s5_pv, "s5_v", "s5_pv")
@@ -1370,10 +1378,10 @@ if (abs(sum(s5_pv) - 1) > 1e-9) cat(sprintf("  !! probabilities add to %g, not 1
 ## ONLY x given ("sample sd of x = (5, 5, 2, 12)", "sum of x", "mean of x")? Put NA in s6_y.
 ## DEFAULT (Exam I Q23): residual of observation 3 = 1.80
 # >> YOUR NUMBERS: change these lines
-s6_x  <- c(4, 6, 7, 8, 10)   # <-- CHANGE  the x values
-s6_y  <- c(4, 6, 7, 1, 8)    # <-- CHANGE  the y values (same order), or NA if only x is given
-s6_i  <- 3                   # <-- CHANGE  which observation (for its fitted value / residual)
-s6_x0 <- 7                   # <-- CHANGE  x to predict at
+s6_x  <- c(4, 6, 7, 8, 10)   # <-- CHANGE  REQUIRED  the x values from the question, e.g. c(4, 6, 7)
+s6_y  <- c(4, 6, 7, 1, 8)    # <-- CHANGE  optional  the y values, same order (NA if the question only gives x)
+s6_i  <- 3                   # <-- CHANGE  optional  which observation (for "residual of the 3rd observation" -> 3)
+s6_x0 <- 7                   # <-- CHANGE  optional  an x to predict at
 # >> ANSWERS: nothing to change below
 s6_hasy <- length(s6_y) == length(s6_x) && !anyNA(s6_y)
 if (!s6_hasy) {
@@ -1411,15 +1419,15 @@ ans("SSR (residual)", sum(resid(s6_reg)^2)); ans("R^2", summary(s6_reg)$r.square
 ## BACKWARDS (they give the y-hat or the change and want an x): use s7_yhat / s7_dy below.
 ## DEFAULTS (y-hat = 4 + 2.9 x1 - 0.6 x2): prediction 5.70 | change 4.70 | y-bar 17.30
 # >> YOUR NUMBERS: change these lines (one number per x, same order)
-s7_b0   <- 4             # <-- CHANGE  intercept
-s7_b    <- c(2.9, -0.6)  # <-- CHANGE  slopes, keep the signs
-s7_at   <- c(1, 2)       # <-- CHANGE  prediction: x VALUES
-s7_dx   <- c(1, -3)      # <-- CHANGE  change: how much each x CHANGES (falls = negative, fixed = 0)
-s7_xbar <- c(5, 2)       # <-- CHANGE  y-bar: the MEANS of the x's
-s7_ybar <- NA            # <-- CHANGE  FLIPPED question "y-bar is 20, find x1-bar": type y-bar here and put NA
+s7_b0   <- 4             # <-- CHANGE  REQUIRED  the intercept of y-hat = b0 + b1 x1 + ...
+s7_b    <- c(2.9, -0.6)  # <-- CHANGE  REQUIRED  the slopes in order, signs included, e.g. c(2.9, -0.6)
+s7_at   <- c(1, 2)       # <-- CHANGE  optional  prediction: the x VALUES, same order as the slopes
+s7_dx   <- c(1, -3)      # <-- CHANGE  optional  change: how much EACH x changes (falls = negative, fixed = 0)
+s7_xbar <- c(5, 2)       # <-- CHANGE  optional  y-bar question: the MEANS of the x's
+s7_ybar <- NA            # <-- CHANGE  optional  FLIPPED "y-bar is 20, find x1-bar": type y-bar here, NA in s7_xbar for the asked mean
                          #             in s7_xbar for the mean they ask for, e.g. s7_xbar <- c(NA, 4)
-s7_yhat <- NA            # <-- CHANGE  BACKWARDS "what x1 gives a predicted y of 125?": type 125 here, NA in s7_at for that x
-s7_dy   <- NA            # <-- CHANGE  BACKWARDS "how much must x1 change to move y-hat by 0.50?": type 0.50 here, NA in s7_dx for that x
+s7_yhat <- NA            # <-- CHANGE  optional  BACKWARDS "what x1 gives y-hat = 125?": type 125, NA in s7_at for that x
+s7_dy   <- NA            # <-- CHANGE  optional  BACKWARDS "how much must x1 change to move y-hat by 0.50?": type 0.50, NA in s7_dx for that x
 # >> ANSWERS: nothing to change below
 same_len(s7_b, s7_at, "s7_b", "s7_at"); same_len(s7_b, s7_dx, "s7_b", "s7_dx")
 s7_pred <- s7_b0 + sum(s7_b * s7_at); s7_chg <- sum(s7_b * s7_dx)
@@ -1454,33 +1462,33 @@ ans("predicted y in levels/$ = exp(PREDICTION)", exp(s7_pred))
 ##   (PS2-PS6, Quizzes 2-6, Exam I Q13, Q17)   Type what's GIVEN, leave the rest NA. Only lines it can compute print.
 ## Lists of x and y -> [S6]. E[X], Var, probability tables -> [S5]. % change, percentage points -> [S4].
 # >> YOUR NUMBERS: type what's GIVEN, leave the rest NA
-s8_sum    <- 100       # <-- CHANGE  MEAN: the sum of the numbers ...
-s8_n      <- 31        # <-- CHANGE  ... and how many there are
-s8_vals   <- c(49, 5)  # <-- CHANGE  MEAN with repeats: the distinct values ...
-s8_counts <- c(1, 18)  # <-- CHANGE  ... and how many times each appears (same order)
-s8_dy     <- 27        # <-- CHANGE  SLOPE of a line: change in y ...
-s8_dx     <- 3         # <-- CHANGE  ... for this change in x
-s8_b0     <- 1         # <-- CHANGE  a GIVEN line y-hat = b0 + b1 x: intercept
-s8_b1     <- 0.8       # <-- CHANGE  ... slope
-s8_x      <- 12        # <-- CHANGE  ... x value(s), e.g. c(3, 5, 9)
-s8_y      <- 19        # <-- CHANGE  ... actual y value(s) (for residuals / SSR), or NA
-s8_cxy    <- NA        # <-- CHANGE  OLS slope / correlation: cov(x, y) ...
-s8_vx     <- NA        # <-- CHANGE  ... var(x)   (slope = cov / var)
-s8_sx     <- NA        # <-- CHANGE  ... OR sd(x) and
-s8_sy     <- NA        # <-- CHANGE  ... sd(y)    (correlation = cov / (sd x * sd y))
-s8_vy     <- NA        # <-- CHANGE  ... OR var(y) instead of sd(y) (Exam I Q17 gives S_x AND S_y^2: mixed is fine)
-s8_r      <- NA        # <-- CHANGE  SLOPE FROM CORRELATION: r (with s8_sx and s8_sy): b1 = r x sd(y) / sd(x)
-s8_ybar   <- NA        # <-- CHANGE  OLS intercept = y-bar - slope x x-bar: y-bar ...
-s8_xbar   <- NA        # <-- CHANGE  ... x-bar (slope: s8_b1, or computed from cov / var)
-s8_EXY    <- NA        # <-- CHANGE  Cov = E[XY] - E[X]E[Y]: E[XY] ...
-s8_EX     <- NA        # <-- CHANGE  ... E[X]
-s8_EY     <- NA        # <-- CHANGE  ... E[Y]
-s8_a      <- NA        # <-- CHANGE  E[aX + bY + c] and Cov(aX + .., bY + ..): a (number in front of X)
-s8_b      <- NA        # <-- CHANGE  ... b (number in front of Y; a minus goes INTO it)
-s8_c      <- NA        # <-- CHANGE  ... c (the constant; "- 7" -> -7; 0 if none)
-s8_fitted <- NA        # <-- CHANGE  ACTUAL y = fitted + residual: the fitted value y-hat ...
-s8_resid  <- NA        # <-- CHANGE  ... and the residual u-hat (keep its sign)
-s8_logy   <- NA        # <-- CHANGE  DOLLARS from a predicted log(y): the predicted log, e.g. 1.50 -> exp(1.50)
+s8_sum    <- 100       # <-- CHANGE  optional  MEAN: the sum of the numbers ...
+s8_n      <- 31        # <-- CHANGE  optional  ... and how many there are
+s8_vals   <- c(49, 5)  # <-- CHANGE  optional  MEAN with repeats: the distinct values ...
+s8_counts <- c(1, 18)  # <-- CHANGE  optional  ... and how many times each appears (same order)
+s8_dy     <- 27        # <-- CHANGE  optional  SLOPE of a line: change in y ...
+s8_dx     <- 3         # <-- CHANGE  optional  ... for this change in x
+s8_b0     <- 1         # <-- CHANGE  optional  a GIVEN line y-hat = b0 + b1 x: intercept
+s8_b1     <- 0.8       # <-- CHANGE  optional  ... slope
+s8_x      <- 12        # <-- CHANGE  optional  ... x value(s), e.g. c(3, 5, 9)
+s8_y      <- 19        # <-- CHANGE  optional  ... actual y value(s) (for residuals / SSR), or NA
+s8_cxy    <- NA        # <-- CHANGE  optional  OLS slope / correlation: cov(x, y) ...
+s8_vx     <- NA        # <-- CHANGE  optional  ... var(x)   (slope = cov / var)
+s8_sx     <- NA        # <-- CHANGE  optional  ... OR sd(x) and
+s8_sy     <- NA        # <-- CHANGE  optional  ... sd(y)    (correlation = cov / (sd x * sd y))
+s8_vy     <- NA        # <-- CHANGE  optional  ... OR var(y) instead of sd(y) (Exam I Q17 gives S_x AND S_y^2: mixed is fine)
+s8_r      <- NA        # <-- CHANGE  optional  SLOPE FROM CORRELATION: r (with s8_sx and s8_sy): b1 = r x sd(y) / sd(x)
+s8_ybar   <- NA        # <-- CHANGE  optional  OLS intercept = y-bar - slope x x-bar: y-bar ...
+s8_xbar   <- NA        # <-- CHANGE  optional  ... x-bar (slope: s8_b1, or computed from cov / var)
+s8_EXY    <- NA        # <-- CHANGE  optional  Cov = E[XY] - E[X]E[Y]: E[XY] ...
+s8_EX     <- NA        # <-- CHANGE  optional  ... E[X]
+s8_EY     <- NA        # <-- CHANGE  optional  ... E[Y]
+s8_a      <- NA        # <-- CHANGE  optional  E[aX + bY + c] and Cov(aX + .., bY + ..): a (number in front of X)
+s8_b      <- NA        # <-- CHANGE  optional  ... b (number in front of Y; a minus goes INTO it)
+s8_c      <- NA        # <-- CHANGE  optional  ... c (the constant; "- 7" -> -7; 0 if none)
+s8_fitted <- NA        # <-- CHANGE  optional  ACTUAL y = fitted + residual: the fitted value y-hat ...
+s8_resid  <- NA        # <-- CHANGE  optional  ... and the residual u-hat (keep its sign)
+s8_logy   <- NA        # <-- CHANGE  optional  DOLLARS from a predicted log(y): the predicted log, e.g. 1.50 -> exp(1.50)
 # >> ANSWERS: nothing to change below
 blk("S8", "quick formulas (only what you typed prints)")
 .you_typed("S8")
@@ -1516,8 +1524,8 @@ if (s8_ok(s8_a, s8_b, s8_cxy)) ans(sprintf("Cov(%gX + .., %gY + ..) = %g x %g x 
 ## [U1] x MULTIPLIED or DIVIDED by c -> new slope ----
 ## LOOKS LIKE: "The OLS slope is 0.58. Every value of x is divided by 1,000. New slope?"  (PS8 #14, Q8 #2)
 ## x times c -> slope DIVIDED by c. Intercept and R^2 unchanged.   DEFAULT: 580.00
-u1_b1 <- 0.58      # <-- CHANGE  original slope
-u1_c  <- 1/1000    # <-- CHANGE  what x is MULTIPLIED by. Dollars -> thousands of dollars: 30000 becomes 30, so 1/1000
+u1_b1 <- 0.58      # <-- CHANGE  REQUIRED  the original slope
+u1_c  <- 1/1000    # <-- CHANGE  REQUIRED  what every x is MULTIPLIED by. Dollars -> thousands: 30000 becomes 30, so 1/1000. Percent -> decimal: 1/100
 blk("U1", "x rescaled")
 .you_typed("U1")
 ans(sprintf("new slope = %g / %g", u1_b1, u1_c), u1_b1 / u1_c)
@@ -1526,9 +1534,9 @@ ans(sprintf("new slope = %g / %g", u1_b1, u1_c), u1_b1 / u1_c)
 ## [U2] y MULTIPLIED by c -> slope and intercept times c ----
 ## LOOKS LIKE: "The OLS slope is 2.48. Every value of y is multiplied by 1,000. New slope?"  (PS8 #13)
 ## DEFAULT: 2480.00
-u2_b1 <- 2.48   # <-- CHANGE  original slope
-u2_b0 <- 0      # <-- CHANGE  original intercept (if asked)
-u2_c  <- 1000   # <-- CHANGE  what y is multiplied by
+u2_b1 <- 2.48   # <-- CHANGE  REQUIRED  the original slope
+u2_b0 <- 0      # <-- CHANGE  optional  the original intercept (only if they ask for the new intercept)
+u2_c  <- 1000   # <-- CHANGE  REQUIRED  what every y is multiplied by (thousands -> dollars: 1000)
 blk("U2", "y rescaled")
 .you_typed("U2")
 ans(sprintf("new slope = %g x %g", u2_c, u2_b1), u2_c * u2_b1)
@@ -1538,8 +1546,8 @@ ans(sprintf("new intercept = %g x %g", u2_c, u2_b0), u2_c * u2_b0)
 ## [U3] log(y) MODEL, y rescaled -> slope same, intercept + log(c) ----
 ## LOOKS LIKE: "log(salary)-hat = 3.36 + 0.44 log(sales). Salary in dollars instead (times 1000):
 ##   new intercept?"  (PS9 #3)   DEFAULT: 10.27
-u3_b0 <- 3.36   # <-- CHANGE  original intercept
-u3_c  <- 1000   # <-- CHANGE  what y is multiplied by
+u3_b0 <- 3.36   # <-- CHANGE  REQUIRED  original intercept
+u3_c  <- 1000   # <-- CHANGE  REQUIRED  what y is multiplied by
 blk("U3", "log(y) model, y rescaled")
 .you_typed("U3")
 ans(sprintf("new intercept = %g + log(%g)", u3_b0, u3_c), u3_b0 + log(u3_c))
@@ -1550,8 +1558,8 @@ pick("slope", "unchanged")
 ## LOOKS LIKE: "log(y)-hat = 1.5 + 0.02x. By about what percent does y change when x rises by 2?"
 ##   (PS8 #17, Q8 #3, Q9 #2)   DEFAULT: 4.00
 ## Units trap (PS9 #2): x in MONTHS but asked per YEAR -> change in x = 12.
-l1_b1 <- 0.02   # <-- CHANGE  slope
-l1_dx <- 2      # <-- CHANGE  change in x (falls = negative)
+l1_b1 <- 0.02   # <-- CHANGE  REQUIRED  slope
+l1_dx <- 2      # <-- CHANGE  REQUIRED  change in x (falls = negative)
 blk("L1", "log-level")
 .you_typed("L1")
 ans(sprintf("%% change in y = 100 x %g x %g", l1_b1, l1_dx), 100 * l1_b1 * l1_dx)
@@ -1561,8 +1569,8 @@ ans("% change in y, EXACT", 100 * (exp(l1_b1 * l1_dx) - 1))
 ## [L2] LOG-LOG (log on BOTH sides): % change in y = b1 x % change in x (elasticity) ----
 ## LOOKS LIKE: "log(y)-hat = 3.5 + 1.22 log(x). By about what percent does y change when x rises
 ##   by 18%?"  (PS8 #18, PS9 #5, Q8 #4)   DEFAULT: 21.96
-l2_b1   <- 1.22   # <-- CHANGE  slope (the elasticity)
-l2_pctx <- 18     # <-- CHANGE  % change in x (falls = negative)
+l2_b1   <- 1.22   # <-- CHANGE  REQUIRED  slope (the elasticity)
+l2_pctx <- 18     # <-- CHANGE  REQUIRED  % change in x (falls = negative)
 blk("L2", "log-log")
 .you_typed("L2")
 ans(sprintf("%% change in y = %g x %g%%", l2_b1, l2_pctx), l2_b1 * l2_pctx)
@@ -1571,8 +1579,8 @@ ans(sprintf("%% change in y = %g x %g%%", l2_b1, l2_pctx), l2_b1 * l2_pctx)
 ## [L3] LEVEL-LOG (log on the RIGHT only): change in y = (b1 / 100) x % change in x ----
 ## LOOKS LIKE: "y-hat = 87 + 11.3 log(x). By about how many units does y change when x rises
 ##   by 13%?"  (PS8 #19, Q8 #5)   DEFAULT: 1.47
-l3_b1   <- 11.3   # <-- CHANGE  slope
-l3_pctx <- 13     # <-- CHANGE  % change in x (falls = negative)
+l3_b1   <- 11.3   # <-- CHANGE  REQUIRED  slope
+l3_pctx <- 13     # <-- CHANGE  REQUIRED  % change in x (falls = negative)
 blk("L3", "level-log")
 .you_typed("L3")
 ans(sprintf("change in y (units) = %g/100 x %g%%", l3_b1, l3_pctx), l3_b1 / 100 * l3_pctx)
@@ -1581,8 +1589,8 @@ ans(sprintf("change in y (units) = %g/100 x %g%%", l3_b1, l3_pctx), l3_b1 / 100 
 ## [L4] LOG-LEVEL with several x's: % change in y = 100 x (b1 dx1 + b2 dx2 + ...) ----
 ## LOOKS LIKE: "log(y)-hat = 2.4 + 0.015x1 - 0.037x2. If x1 rises by 3 and x2 rises by 4,
 ##   about what percent does y change?"  (PS11 #1)   DEFAULT: -10.30
-l4_b  <- c(0.015, -0.037)   # <-- CHANGE  slopes, keep minus signs, NO intercept
-l4_dx <- c(3, 4)            # <-- CHANGE  changes in each x: "FALLS by 4" -> -4 (fixed = 0)
+l4_b  <- c(0.015, -0.037)   # <-- CHANGE  REQUIRED  slopes, keep minus signs, NO intercept
+l4_dx <- c(3, 4)            # <-- CHANGE  REQUIRED  changes in each x: "FALLS by 4" -> -4 (fixed = 0)
 blk("L4", "log-level, several x's"); same_len(l4_b, l4_dx, "l4_b", "l4_dx")
 .you_typed("L4")
 ans(sprintf("%% change in y = 100 x (%s)", paste(sprintf("%g x %g", l4_b, l4_dx), collapse = " + ")), 100 * sum(l4_b * l4_dx))
@@ -1591,9 +1599,9 @@ ans(sprintf("%% change in y = 100 x (%s)", paste(sprintf("%g x %g", l4_b, l4_dx)
 ## [M1] MULTIPLE REGRESSION PREDICTION (keep the intercept) ----
 ## LOOKS LIKE: "y-hat = 5 + 2.9x1 + 2.2x2. Predicted value at x1 = 13 and x2 = 12?" (Q9 #8)
 ## DEFAULT: 69.10
-m1_b0 <- 5            # <-- CHANGE  intercept
-m1_b  <- c(2.9, 2.2)  # <-- CHANGE  slopes, keep signs
-m1_x  <- c(13, 12)    # <-- CHANGE  x VALUES
+m1_b0 <- 5            # <-- CHANGE  REQUIRED  intercept
+m1_b  <- c(2.9, 2.2)  # <-- CHANGE  REQUIRED  slopes, keep signs
+m1_x  <- c(13, 12)    # <-- CHANGE  REQUIRED  x VALUES
 blk("M1", "prediction"); same_len(m1_b, m1_x, "m1_b", "m1_x")
 .you_typed("M1")
 ans(sprintf("predicted y = %g + %s", m1_b0, paste(sprintf("%g x %g", m1_b, m1_x), collapse = " + ")), m1_b0 + sum(m1_b * m1_x))
@@ -1602,8 +1610,8 @@ ans(sprintf("predicted y = %g + %s", m1_b0, paste(sprintf("%g x %g", m1_b, m1_x)
 ## [M2] MULTIPLE REGRESSION CHANGE (drop the intercept) ----
 ## LOOKS LIKE: "y-hat = 4 + 0.9x1 - 1.9x2. If x1 rises by 1 and x2 rises by 4, by how much does
 ##   y-hat change?"  (Q9 #9, Exam I Q14)   DEFAULT: -6.70
-m2_b  <- c(0.9, -1.9)   # <-- CHANGE  slopes, keep signs
-m2_dx <- c(1, 4)        # <-- CHANGE  changes (falls = negative, fixed = 0)
+m2_b  <- c(0.9, -1.9)   # <-- CHANGE  REQUIRED  slopes, keep signs
+m2_dx <- c(1, 4)        # <-- CHANGE  REQUIRED  changes (falls = negative, fixed = 0)
 blk("M2", "change"); same_len(m2_b, m2_dx, "m2_b", "m2_dx")
 .you_typed("M2")
 ans(sprintf("change in y-hat = %s", paste(sprintf("%g x %g", m2_b, m2_dx), collapse = " + ")), sum(m2_b * m2_dx))
@@ -1612,9 +1620,9 @@ ans(sprintf("change in y-hat = %s", paste(sprintf("%g x %g", m2_b, m2_dx), colla
 ## [M3] y-bar FROM THE LINE AND THE MEANS (the line passes through the means) ----
 ## LOOKS LIKE: "y-hat = 3.6 + 0.8x1 - 1.2x2, x1-bar = 4.6, x2-bar = 2.9. What is y-bar?"
 ##   (PS11 #6, PS8 #12, Exam I Q26)   DEFAULT: 3.80
-m3_b0   <- 3.6           # <-- CHANGE  intercept
-m3_b    <- c(0.8, -1.2)  # <-- CHANGE  slopes
-m3_xbar <- c(4.6, 2.9)   # <-- CHANGE  means of the x's
+m3_b0   <- 3.6           # <-- CHANGE  REQUIRED  intercept
+m3_b    <- c(0.8, -1.2)  # <-- CHANGE  REQUIRED  slopes
+m3_xbar <- c(4.6, 2.9)   # <-- CHANGE  REQUIRED  means of the x's
 blk("M3", "y-bar")
 .you_typed("M3")
 ans(sprintf("y-bar = %g + %s", m3_b0, paste(sprintf("%g x %g", m3_b, m3_xbar), collapse = " + ")), m3_b0 + sum(m3_b * m3_xbar))
@@ -1623,9 +1631,9 @@ ans(sprintf("y-bar = %g + %s", m3_b0, paste(sprintf("%g x %g", m3_b, m3_xbar), c
 ## [O1] OLS RESIDUAL of ONE observation (small sample) ----
 ## LOOKS LIKE: "For x = (1,4,6,7,9), y = (2,1,6,5,3), regress y on x. Find the residual of the
 ##   third observation."  (PS8 #6, Q7 #7, Exam I Q23)   DEFAULT: 2.40
-o1_x <- c(1, 4, 6, 7, 9)   # <-- CHANGE  x values
-o1_y <- c(2, 1, 6, 5, 3)   # <-- CHANGE  y values
-o1_i <- 3                  # <-- CHANGE  which observation
+o1_x <- c(1, 4, 6, 7, 9)   # <-- CHANGE  REQUIRED  x values
+o1_y <- c(2, 1, 6, 5, 3)   # <-- CHANGE  REQUIRED  y values
+o1_i <- 3                  # <-- CHANGE  REQUIRED  which observation
 o1_reg <- lm(o1_y ~ o1_x)
 blk("O1", "residual of one observation")
 .you_typed("O1")
@@ -1637,7 +1645,7 @@ ans(sprintf("residual of observation %d = %g - fitted", o1_i, o1_y[o1_i]), resid
 ## [O2] MISSING RESIDUAL (OLS residuals always sum to 0) ----
 ## LOOKS LIKE: "Residuals -1.6, 2.4, -0.2, 0.7, 1.1, and one more. The sixth?" (PS8 #7, Q7 #8)
 ## DEFAULT: -2.40
-o2_known <- c(-1.6, 2.4, -0.2, 0.7, 1.1)   # <-- CHANGE  the residuals you're given
+o2_known <- c(-1.6, 2.4, -0.2, 0.7, 1.1)   # <-- CHANGE  REQUIRED  the residuals you are given, e.g. c(-1.6, 2.4, -0.2)
 blk("O2", "missing residual")
 .you_typed("O2")
 ans(sprintf("missing residual = -(sum of the %d given)", length(o2_known)), -sum(o2_known))
@@ -1652,8 +1660,8 @@ ans("sum of x x residual (always 0)", sum(o3_x * resid(lm(o3_y ~ o3_x))))
 ## ======================================================================
 ## [O4] SSR FROM SSE AND R^2: SST = SSE / R^2, SSR = SST - SSE ----
 ## LOOKS LIKE: "SSE = 53 and R^2 = 0.89. Find SSR."  (PS8 #9, Q7 #9)   DEFAULT: 6.55
-o4_SSE <- 53     # <-- CHANGE  explained sum of squares
-o4_R2  <- 0.89   # <-- CHANGE  R^2 (decimal)
+o4_SSE <- 53     # <-- CHANGE  REQUIRED  explained sum of squares
+o4_R2  <- 0.89   # <-- CHANGE  REQUIRED  R^2 (decimal)
 blk("O4", "SSR from SSE and R^2")
 .you_typed("O4")
 ans(sprintf("SST = %g / %g", o4_SSE, o4_R2), o4_SSE / o4_R2)
@@ -1663,8 +1671,8 @@ ans("SSR = SST - SSE", o4_SSE / o4_R2 - o4_SSE)
 ## [O5] SST FROM n AND THE SAMPLE VARIANCE: SST = (n - 1) x S_y^2 ----
 ## LOOKS LIKE: "n = 54 observations, sample variance S_y^2 = 20. Find SST." (PS8 #10, Q7 #10)
 ## DEFAULT: 1060.00
-o5_n  <- 54   # <-- CHANGE  n
-o5_S2 <- 20   # <-- CHANGE  sample VARIANCE of y (given the SD? square it)
+o5_n  <- 54   # <-- CHANGE  REQUIRED  n
+o5_S2 <- 20   # <-- CHANGE  REQUIRED  sample VARIANCE of y (given the SD? square it)
 blk("O5", "SST from n and variance")
 .you_typed("O5")
 ans(sprintf("SST = (%g - 1) x %g", o5_n, o5_S2), (o5_n - 1) * o5_S2)
@@ -1672,8 +1680,8 @@ ans(sprintf("SST = (%g - 1) x %g", o5_n, o5_S2), (o5_n - 1) * o5_S2)
 ## ======================================================================
 ## [V1] Var(b1) = sigma^2 / SST_x ----
 ## LOOKS LIKE: "sigma^2 = 66 and SST_X = 53. Find Var(b1-hat)."  (PS9 #11)   DEFAULT: 1.25
-v1_sigma2 <- 66   # <-- CHANGE  sigma^2 (given sigma = 4? type 4^2)
-v1_SST    <- 53   # <-- CHANGE  SST_x
+v1_sigma2 <- 66   # <-- CHANGE  REQUIRED  sigma^2 (given sigma = 4? type 4^2)
+v1_SST    <- 53   # <-- CHANGE  REQUIRED  SST_x
 blk("V1", "Var(b1)")
 .you_typed("V1")
 ans(sprintf("Var(b1) = %g / %g", v1_sigma2, v1_SST), v1_sigma2 / v1_SST)
@@ -1683,10 +1691,10 @@ ans(sprintf("Var(b1) = %g / %g", v1_sigma2, v1_SST), v1_sigma2 / v1_SST)
 ## LOOKS LIKE: "sigma = 20, n = 6, sample variance S_X^2 = 2. Find sd(b1-hat)." (PS9 #12)
 ##   "n = 23, sigma-hat = 9.4, sample SD S_X = 0.7. Find se(b1-hat)." (Q9 #6, PS10 #7)
 ## SST_X = (n - 1) x S_X^2.   DEFAULT: 6.32   (the Q9 #6 numbers give 2.86)
-v2_n      <- 6      # <-- CHANGE  n
-v2_sigma  <- 20     # <-- CHANGE  sigma or sigma-hat
-v2_S      <- 2      # <-- CHANGE  the S_X number given
-v2_is_var <- TRUE   # <-- CHANGE  TRUE if they gave S_X^2 (variance), FALSE if S_X (sd)
+v2_n      <- 6      # <-- CHANGE  REQUIRED  n
+v2_sigma  <- 20     # <-- CHANGE  REQUIRED  sigma or sigma-hat
+v2_S      <- 2      # <-- CHANGE  REQUIRED  the S_X number given
+v2_is_var <- TRUE   # <-- CHANGE  REQUIRED  TRUE if they gave S_X^2 (variance), FALSE if S_X (sd)
 v2_SST <- (v2_n - 1) * if (v2_is_var) v2_S else v2_S^2
 blk("V2", "sd/se of the slope")
 .you_typed("V2")
@@ -1697,8 +1705,8 @@ ans(sprintf("sd(b1) = %g / sqrt(%g)", v2_sigma, v2_SST), v2_sigma / sqrt(v2_SST)
 ## [V3] sd(b1) FROM sigma AND THE RAW x VALUES ----
 ## LOOKS LIKE: "sigma = 6. The five X values are x = (3,4,7,8,9). Find sd(b1-hat)."  (PS9 #14, Q8 #9)
 ## DEFAULT: 1.16
-v3_sigma <- 6                 # <-- CHANGE  sigma
-v3_x     <- c(3, 4, 7, 8, 9)  # <-- CHANGE  the x values
+v3_sigma <- 6                 # <-- CHANGE  REQUIRED  sigma
+v3_x     <- c(3, 4, 7, 8, 9)  # <-- CHANGE  REQUIRED  the x values
 blk("V3", "sd of the slope from raw x")
 .you_typed("V3")
 ans("SST_x = sum of (x - mean)^2", sum((v3_x - mean(v3_x))^2))
@@ -1708,9 +1716,9 @@ ans(sprintf("sd(b1) = %g / sqrt(SST_x)", v3_sigma), v3_sigma / sqrt(sum((v3_x - 
 ## [V4] sigma^2-hat = SSR / (n - k - 1)   (simple regression: k = 1 -> n - 2) ----
 ## LOOKS LIKE: "Simple regression, n = 14, SSR = 268. Estimate of the error variance?"  (PS9 #15, Q8 #10)
 ## DEFAULT: 22.33
-v4_SSR <- 268   # <-- CHANGE  SSR
-v4_n   <- 14    # <-- CHANGE  n
-v4_k   <- 1     # <-- CHANGE  number of slopes
+v4_SSR <- 268   # <-- CHANGE  REQUIRED  SSR
+v4_n   <- 14    # <-- CHANGE  REQUIRED  n
+v4_k   <- 1     # <-- CHANGE  REQUIRED  number of slopes
 blk("V4", "estimated error variance")
 .you_typed("V4")
 ans(sprintf("sigma^2-hat = %g / (%g - %g - 1)", v4_SSR, v4_n, v4_k), v4_SSR / (v4_n - v4_k - 1))
@@ -1719,9 +1727,9 @@ ans("sigma-hat = sqrt of that", sqrt(v4_SSR / (v4_n - v4_k - 1)))
 ## ======================================================================
 ## [V5] se(b1) FROM SSR, n AND SST_x ----
 ## LOOKS LIKE: "n = 13, SSR = 437, SST_X = 12. Find se(b1-hat)."  (PS9 #16, Q8 #11)   DEFAULT: 1.82
-v5_SSR <- 437   # <-- CHANGE  SSR
-v5_n   <- 13    # <-- CHANGE  n
-v5_SST <- 12    # <-- CHANGE  SST_x
+v5_SSR <- 437   # <-- CHANGE  REQUIRED  SSR
+v5_n   <- 13    # <-- CHANGE  REQUIRED  n
+v5_SST <- 12    # <-- CHANGE  REQUIRED  SST_x
 blk("V5", "se of the slope")
 .you_typed("V5")
 ans(sprintf("sigma-hat = sqrt(%g / (%g - 2))", v5_SSR, v5_n), sqrt(v5_SSR / (v5_n - 2)))
@@ -1745,13 +1753,13 @@ ans(sprintf("se(b1) = sigma-hat / sqrt(%g)", v5_SST), sqrt(v5_SSR / (v5_n - 2)) 
 ##   WANT sd cut to 1/m           -> need a sample m^2 times as large (halve sd -> 4x the data)
 ## sigma^2 is about the ERROR u: it never changes SST_x. n and the spread of x never change sigma^2.
 ## DEFAULT: 0.14      Type the multipliers that apply; leave the others at 1 (or NA).
-v6_sd     <- 0.34   # <-- CHANGE  current sd (or se) of b1-hat   (NA if they give the variance instead)
-v6_var    <- NA     # <-- CHANGE  current Var(b1-hat), only if they give the VARIANCE
-v6_k      <- 6      # <-- CHANGE  sample is k TIMES AS LARGE (half the sample -> 0.5; unchanged -> 1)
-v6_sig    <- 1      # <-- CHANGE  sigma (sd of the error) is multiplied by this (doubles -> 2). sigma^2 doubles -> sqrt(2)
-v6_spread <- 1      # <-- CHANGE  S_x (sd of x) is multiplied by this (x twice as spread out -> 2)
-v6_rj2    <- c(NA, NA)  # <-- CHANGE  multiple regression: R_j^2 from OLD to NEW, e.g. c(0.5, 0.8)
-v6_target <- NA     # <-- CHANGE  FLIPPED: the sd they WANT -> how many times as large must the sample be?
+v6_sd     <- 0.34   # <-- CHANGE  REQUIRED  the sd (or se) of beta-hat NOW (NA if they give the variance instead)
+v6_var    <- NA     # <-- CHANGE  optional  the Var(beta-hat) NOW, only if they give a VARIANCE
+v6_k      <- 6      # <-- CHANGE  REQUIRED  sample is k TIMES AS LARGE (half -> 0.5; not changing -> 1)
+v6_sig    <- 1      # <-- CHANGE  REQUIRED  sigma (sd of the error) is multiplied by this (doubles -> 2; unchanged -> 1; sigma^2 doubles -> sqrt(2))
+v6_spread <- 1      # <-- CHANGE  REQUIRED  S_x (sd of x) is multiplied by this (x twice as spread out -> 2; unchanged -> 1)
+v6_rj2    <- c(NA, NA)  # <-- CHANGE  optional  multiple regression: R_j^2 from OLD to NEW, e.g. c(0.5, 0.8)
+v6_target <- NA     # <-- CHANGE  optional  FLIPPED: the sd they WANT -> how many times as large must the sample be
 # >> ANSWERS: nothing to change below
 blk("V6", "what-if: sample size, sigma, spread of x, R_j^2")
 .you_typed("V6")
@@ -1768,9 +1776,9 @@ if (!is.na(v6_target) && !is.na(v6_sd)) ans(sprintf("FLIPPED: sample must be (%g
 ## ======================================================================
 ## [V7] MULTIPLE REGRESSION: Var(bj) = sigma^2 / [SST_j (1 - Rj^2)],  VIF = 1 / (1 - Rj^2) ----
 ## LOOKS LIKE: "sigma^2 = 15, SST_1 = 120, R_1^2 = 0.6. Var(b1-hat)? VIF?"   DEFAULTS: VIF 2.50, Var 0.31
-v7_sigma2 <- 15    # <-- CHANGE  sigma^2
-v7_SSTj   <- 120   # <-- CHANGE  SST_j
-v7_Rj2    <- 0.6   # <-- CHANGE  R_j^2 (x_j regressed on the other x's)
+v7_sigma2 <- 15    # <-- CHANGE  REQUIRED  sigma^2
+v7_SSTj   <- 120   # <-- CHANGE  REQUIRED  SST_j
+v7_Rj2    <- 0.6   # <-- CHANGE  REQUIRED  R_j^2 (x_j regressed on the other x's)
 blk("V7", "multicollinearity")
 .you_typed("V7")
 ans(sprintf("VIF = 1 / (1 - %g)", v7_Rj2), 1 / (1 - v7_Rj2))
@@ -1787,10 +1795,10 @@ ans("sd(bj) = sqrt of that", sqrt(v7_sigma2 / (v7_SSTj * (1 - v7_Rj2))))
 ##   the number next to "multiple-regression slope" / x1 -> b1_b1hat
 ##   the coefficient on x2 in the multiple regression    -> b1_b2hat
 ##   the slope from regressing x2 on x1 (delta)          -> b1_delta1     The one they ASK for -> NA
-b1_b1tilde <- -0.36   # <-- CHANGE  SIMPLE slope on x1 (NA if that's what's asked)
-b1_b1hat   <- NA      # <-- CHANGE  MULTIPLE slope on x1 (NA if asked)
-b1_b2hat   <- -1.18   # <-- CHANGE  coefficient on x2 in the multiple regression (NA if asked)
-b1_delta1  <- -0.51   # <-- CHANGE  slope from regressing x2 on x1 (NA if asked)
+b1_b1tilde <- -0.36   # <-- CHANGE  tilde ~ = SIMPLE-regression slope on x1 (NA if that is what they ask for)
+b1_b1hat   <- NA      # <-- CHANGE  hat ^ = MULTIPLE-regression slope on x1 (NA if asked). "true beta1" goes here too
+b1_b2hat   <- -1.18   # <-- CHANGE  coefficient on x2 in the MULTIPLE regression ("true beta2" goes here too) (NA if asked)
+b1_delta1  <- -0.51   # <-- CHANGE  delta-tilde1 = slope from regressing x2 on x1 (NA if asked)
 blk("B1", "formula (3.23)")
 .you_typed("B1")
 if (is.na(b1_b1hat))   ans(sprintf("b1-hat = %g - (%g x %g)", b1_b1tilde, b1_b2hat, b1_delta1), b1_b1tilde - b1_b2hat * b1_delta1)
@@ -1802,9 +1810,9 @@ if (is.na(b1_delta1))  ans(sprintf("delta1 = (%g - %g) / %g", b1_b1tilde, b1_b1h
 ## [B2] BIAS = beta2 x delta1 (and the expected simple slope) ----
 ## LOOKS LIKE: "beta2 = -1.17. Omit X2; slope of X2 on X1 is delta1 = -0.26. Bias?"  (PS10 #19)
 ##   / "beta1 = 2, beta2 = 0.9, delta1 = -0.3: E[b1-tilde]?"   DEFAULT: bias 0.30 (biased UP)
-b2_beta2  <- -1.17   # <-- CHANGE  true effect of the omitted x2 on y
-b2_delta1 <- -0.26   # <-- CHANGE  slope of x2 on x1
-b2_beta1  <- NA      # <-- CHANGE  true beta1, only if they ask for E[b1-tilde]
+b2_beta2  <- -1.17   # <-- CHANGE  REQUIRED  beta2 = the true effect of the OMITTED x2 on y (keep its sign)
+b2_delta1 <- -0.26   # <-- CHANGE  REQUIRED  delta1 = slope from regressing x2 on x1 (keep its sign)
+b2_beta1  <- NA      # <-- CHANGE  optional  the true beta1, only if they ask for E[beta-tilde1] (bias + beta1)
 blk("B2", "bias from leaving x2 out")
 .you_typed("B2")
 ans(sprintf("bias = %g x %g", b2_beta2, b2_delta1), b2_beta2 * b2_delta1)
@@ -1816,8 +1824,8 @@ if (!is.na(b2_beta1)) ans(sprintf("E[b1-tilde] = %g + bias", b2_beta1), b2_beta1
 ## LOOKS LIKE: "An omitted X2 lowers Y and is negatively correlated with X1. The simple slope
 ##   is..." / fertilizer and land quality / tutoring and ability  (PS11 #16-18, PS10 #20)
 ## Same signs -> UPWARD (overstates). Opposite signs -> DOWNWARD (understates).
-b3_b2   <- -1   # <-- CHANGE  +1 if the omitted x2 RAISES y, -1 if it LOWERS y
-b3_corr <- -1   # <-- CHANGE  +1 if x2 is usually HIGH when x1 is high, -1 if LOW
+b3_b2   <- -1   # <-- CHANGE  REQUIRED  +1 if the omitted x2 RAISES y, -1 if it LOWERS y
+b3_corr <- -1   # <-- CHANGE  REQUIRED  +1 if x2 is usually HIGH when x1 is high, -1 if LOW
 blk("B3", sprintf("x2 %s y, x2 %s with x1", ifelse(b3_b2 > 0, "raises", "lowers"), ifelse(b3_corr > 0, "moves together", "moves opposite")))
 .you_typed("B3")
 pick("bias", ifelse(b3_b2 * b3_corr > 0, "UPWARD (overstates the effect)", "DOWNWARD (understates the effect)"))
@@ -1825,9 +1833,9 @@ pick("bias", ifelse(b3_b2 * b3_corr > 0, "UPWARD (overstates the effect)", "DOWN
 ## ======================================================================
 ## [P1] sd(aX + b) FROM E[X] AND E[X^2] ----
 ## LOOKS LIKE: "E[X] = 4 and E[X^2] = 20. Find the sd of 3X - 4."  (PS8 #3, Q7 #4)   DEFAULT: 6.00
-p1_EX  <- 4    # <-- CHANGE  E[X]
-p1_EX2 <- 20   # <-- CHANGE  E[X^2]
-p1_a   <- 3    # <-- CHANGE  a, the number in front of X (b doesn't matter for sd)
+p1_EX  <- 4    # <-- CHANGE  REQUIRED  E[X]
+p1_EX2 <- 20   # <-- CHANGE  REQUIRED  E[X^2]
+p1_a   <- 3    # <-- CHANGE  REQUIRED  a, the number in front of X (b doesn't matter for sd)
 blk("P1", "sd of aX + b")
 .you_typed("P1")
 ans(sprintf("Var(X) = %g - %g^2", p1_EX2, p1_EX), p1_EX2 - p1_EX^2)
@@ -1836,11 +1844,11 @@ ans(sprintf("sd(%gX + b) = |%g| x sd(X)", p1_a, p1_a), abs(p1_a) * sqrt(p1_EX2 -
 ## ======================================================================
 ## [P2] Var(aX + bY) = a^2 Var(X) + b^2 Var(Y) + 2ab Cov(X, Y)   (a minus sign goes INTO b) ----
 ## LOOKS LIKE: "Var(X) = 4, Var(Y) = 3, Cov = -1.9. Find Var(2X - 3Y)."  (PS8 #4, Q7 #5)   DEFAULT: 65.80
-p2_vx  <- 4      # <-- CHANGE  Var(X)
-p2_vy  <- 3      # <-- CHANGE  Var(Y)
-p2_cov <- -1.9   # <-- CHANGE  Cov(X, Y)
-p2_a   <- 2      # <-- CHANGE  a, in front of X
-p2_b   <- -3     # <-- CHANGE  b, in front of Y WITH ITS SIGN: "2X - 3Y" -> -3
+p2_vx  <- 4      # <-- CHANGE  REQUIRED  Var(X)
+p2_vy  <- 3      # <-- CHANGE  REQUIRED  Var(Y)
+p2_cov <- -1.9   # <-- CHANGE  REQUIRED  Cov(X, Y)
+p2_a   <- 2      # <-- CHANGE  REQUIRED  a, in front of X
+p2_b   <- -3     # <-- CHANGE  REQUIRED  b, in front of Y WITH ITS SIGN: "2X - 3Y" -> -3
 blk("P2", "variance of a sum")
 .you_typed("P2")
 ans(sprintf("Var(%gX %s %gY)", p2_a, ifelse(p2_b < 0, "-", "+"), abs(p2_b)), p2_a^2 * p2_vx + p2_b^2 * p2_vy + 2 * p2_a * p2_b * p2_cov)
@@ -1849,9 +1857,9 @@ pick("CHECK the sign", sprintf("this is Var(%gX %s %gY). Question says MINUS? th
 ## ======================================================================
 ## [P3] CORRELATION FROM A JOINT PROBABILITY TABLE (weight by p; never cor()) ----
 ## LOOKS LIKE: "X and Y have the joint distribution below. Find Cor(X, Y)."  (PS8 #5, Q7 #6)   DEFAULT: -0.59
-p3_x <- c(1, 5, 7, 8)             # <-- CHANGE  x column
-p3_y <- c(3, 3, 1, 3)             # <-- CHANGE  y column
-p3_p <- c(0.2, 0.3, 0.4, 0.1)     # <-- CHANGE  probability column
+p3_x <- c(1, 5, 7, 8)             # <-- CHANGE  REQUIRED  x column
+p3_y <- c(3, 3, 1, 3)             # <-- CHANGE  REQUIRED  y column
+p3_p <- c(0.2, 0.3, 0.4, 0.1)     # <-- CHANGE  REQUIRED  probability column
 p3_EX <- sum(p3_x * p3_p); p3_EY <- sum(p3_y * p3_p)
 p3_cov <- sum(p3_x * p3_y * p3_p) - p3_EX * p3_EY
 blk("P3", "joint probability table")
@@ -1872,15 +1880,15 @@ ans("Cor(X,Y) = Cov / (sd(X) sd(Y))", p3_cov / sqrt((sum(p3_x^2 * p3_p) - p3_EX^
 ##   4. reject if: greater t > c | less t < c | two |t| > c.  p-value: reject if p < alpha.
 ## df = n - K - 1 (K = slopes, not counting the intercept). Data question? -> [D12].   DEFAULT: t 10.80
 # >> YOUR NUMBERS: change these lines (unknown -> NA)
-t1_b     <- 0.54      # <-- CHANGE  the estimate b-hat (keep its sign)
-t1_se    <- 0.05      # <-- CHANGE  its standard error se(b-hat)   [given b and t but no se? se = b / t]
-t1_h0    <- 0         # <-- CHANGE  a, the number in H0 (H0: b = a). Usually 0. "H0: b = -1" -> -1
-t1_df    <- 522       # <-- CHANGE  df, IF the question gives df ...
-t1_n     <- NA        # <-- CHANGE  ... OR n (observations)
-t1_k     <- NA        # <-- CHANGE  ... and K (slopes)  -> df = n - K - 1
-t1_alpha <- 0.05      # <-- CHANGE  significance level: 5% -> 0.05, 1% -> 0.01, 10% -> 0.10
-t1_h1    <- "greater" # <-- CHANGE  H1: "greater" (b > a), "less" (b < a), or "two" (b != a)
-t1_t     <- NA        # <-- CHANGE  ONLY if they GIVE t (no b-hat / se): type it here
+t1_b     <- 0.54      # <-- CHANGE  REQUIRED  the estimate beta-hat (keep its sign)
+t1_se    <- 0.05      # <-- CHANGE  REQUIRED  its standard error se(beta-hat)   [given beta-hat and t but no se? se = beta-hat / t]
+t1_h0    <- 0         # <-- CHANGE  REQUIRED  a = the number in H0. "H0: beta = 0" -> 0; "H0: beta = -1" -> -1
+t1_df    <- 522       # <-- CHANGE  REQUIRED* df if the question gives it ...
+t1_n     <- NA        # <-- CHANGE  REQUIRED* ... OR n (observations) ...
+t1_k     <- NA        # <-- CHANGE  REQUIRED* ... and K (number of x's / slopes, NOT counting the intercept) -> df = n - K - 1
+t1_alpha <- 0.05      # <-- CHANGE  REQUIRED  significance level: 5% -> 0.05, 1% -> 0.01, 10% -> 0.10
+t1_h1    <- "greater" # <-- CHANGE  REQUIRED  "greater" (increases / raises / positive), "less" (reduces / lowers), "two" (any effect / differs / !=)
+t1_t     <- NA        # <-- CHANGE  optional  ONLY if they GIVE t instead of beta-hat and se
 # >> ANSWERS: nothing to change below
 if (!is.na(t1_n) && !is.na(t1_k)) t1_df <- t1_n - t1_k - 1
 t1_tt <- if (!is.na(t1_t)) t1_t else (t1_b - t1_h0) / t1_se
@@ -1914,10 +1922,10 @@ if (is.na(t1_t)) { part("confidence intervals  b +/- c x se,  c = qt(1 - alpha/2
 ##   / "c = 1.98 at 5% and 2.63 at 1% (two-sided), t = 2.30: significant at which level?" / "p = 0.03 at 5%?"
 ## Rules: H1 b > a -> reject if t > c.  H1 b < a -> reject if t < c (c negative).  H1 b != a -> reject if |t| > c.
 ##        p-value -> reject if p < alpha.  Reject at 1% -> also reject at 5% and 10% (smaller c). Not the reverse.
-t2_t  <- 2.4    # <-- CHANGE  the t-statistic (keep its sign)
-t2_c  <- 1.68   # <-- CHANGE  the critical value they give (left-tail c is negative, e.g. -1.70)
-t2_c2 <- NA     # <-- CHANGE  a SECOND critical value if they give one (e.g. two-sided, or the 1% one)
-t2_p  <- 0.03   # <-- CHANGE  a p-value (for p-value questions), else NA
+t2_t  <- 2.4    # <-- CHANGE  REQUIRED  the t-statistic they give (keep its sign)
+t2_c  <- 1.68   # <-- CHANGE  REQUIRED  the critical value they give (left-tail c is negative, e.g. -1.70)
+t2_c2 <- NA     # <-- CHANGE  optional  a SECOND critical value if they give one (two-sided, or the 1% one)
+t2_p  <- 0.03   # <-- CHANGE  optional  a p-value, for "p = 0.03: reject at 5%?" questions
 blk("T2", sprintf("t = %g, c = %g%s, p = %g", t2_t, t2_c, if (!is.na(t2_c2)) sprintf(" and %g", t2_c2) else "", t2_p))
 .you_typed("T2")
 for (cc in na.omit(c(t2_c, t2_c2))) {
@@ -1933,16 +1941,16 @@ if (!is.na(t2_p)) for (a in c(0.10, 0.05, 0.01)) pick(sprintf("p = %g at alpha =
 ##   / "The 95% CI is [0.12, 0.48], df = 40: what are b-hat and se?" / "Why is a 99% CI wider?"
 ## a INSIDE the (1 - alpha) CI <=> fail to reject H0: b = a (two-sided, level alpha). Outside <=> reject.
 ## 99% CI is WIDER: c is larger (more confidence needs a wider net).      DEFAULT: [0.10, 0.50] at 95%, df 60
-t3_b     <- 0.30   # <-- CHANGE  estimate b-hat (NA if they give the CI instead)
-t3_se    <- 0.10   # <-- CHANGE  its standard error (NA if they give the CI instead)
-t3_df    <- 60     # <-- CHANGE  df (or n and K below)
-t3_n     <- NA     # <-- CHANGE  OR n ...
-t3_k     <- NA     # <-- CHANGE  ... and K  -> df = n - K - 1
-t3_level <- 0.95   # <-- CHANGE  confidence level: 95% -> 0.95, 99% -> 0.99, 90% -> 0.90
-t3_c     <- NA     # <-- CHANGE  ONLY if the question GIVES c (otherwise qt computes it)
-t3_a     <- NA     # <-- CHANGE  a value to check: "is 1 in the CI / reject H0: b = 1?" -> 1
-t3_lower <- NA     # <-- CHANGE  BACKWARDS: the CI's lower end ...
-t3_upper <- NA     # <-- CHANGE  ... and upper end  -> b-hat = midpoint, se = half-width / c
+t3_b     <- 0.30   # <-- CHANGE  REQUIRED  beta-hat (NA if they give the CI and ask for beta-hat / se)
+t3_se    <- 0.10   # <-- CHANGE  REQUIRED  se(beta-hat) (NA if they give the CI instead)
+t3_df    <- 60     # <-- CHANGE  REQUIRED* df (or n and K below)
+t3_n     <- NA     # <-- CHANGE  REQUIRED* OR n ...
+t3_k     <- NA     # <-- CHANGE  REQUIRED* ... and K (slopes)  -> df = n - K - 1
+t3_level <- 0.95   # <-- CHANGE  REQUIRED  confidence level: 95% -> 0.95, 99% -> 0.99, 90% -> 0.90
+t3_c     <- NA     # <-- CHANGE  optional  ONLY if the question GIVES c (otherwise qt() computes it)
+t3_a     <- NA     # <-- CHANGE  optional  a value to check: "is 1 in the CI? / reject H0: beta = 1?" -> 1
+t3_lower <- NA     # <-- CHANGE  optional  BACKWARDS: the CI's lower end ...
+t3_upper <- NA     # <-- CHANGE  optional  ... and upper end  -> beta-hat = midpoint, se = half-width / c
 if (!is.na(t3_n) && !is.na(t3_k)) t3_df <- t3_n - t3_k - 1
 t3_cc <- if (!is.na(t3_c)) t3_c else qt(1 - (1 - t3_level) / 2, t3_df)
 blk("T3", sprintf("%g%% confidence interval, df = %g", 100 * t3_level, t3_df))
@@ -1962,11 +1970,11 @@ if (!is.na(t3_a)) { inside <- t3_a >= t3_b - t3_cc * t3_se && t3_a <= t3_b + t3_
 
 ## ======================================================================
 ## [T4] F-STATISTIC: F = ((SSR_r - SSR_ur) / q) / (SSR_ur / (n - k - 1)) ----
-t4_SSRr  <- 198.311   # <-- CHANGE  SSR of the RESTRICTED model (fewer x's)
-t4_SSRur <- 183.186   # <-- CHANGE  SSR of the UNRESTRICTED model (all x's)
-t4_q     <- 3         # <-- CHANGE  number of restrictions (x's dropped)
-t4_n     <- 353       # <-- CHANGE  n
-t4_k     <- 5         # <-- CHANGE  slopes in the unrestricted model   DEFAULT: F 9.55
+t4_SSRr  <- 198.311   # <-- CHANGE  REQUIRED  SSR of the RESTRICTED model (fewer x's)
+t4_SSRur <- 183.186   # <-- CHANGE  REQUIRED  SSR of the UNRESTRICTED model (all x's)
+t4_q     <- 3         # <-- CHANGE  REQUIRED  number of restrictions (x's dropped)
+t4_n     <- 353       # <-- CHANGE  REQUIRED  n
+t4_k     <- 5         # <-- CHANGE  REQUIRED  slopes in the unrestricted model   DEFAULT: F 9.55
 blk("T4", "F-test")
 .you_typed("T4")
 ans(sprintf("F = ((%g - %g)/%g) / (%g/%g)", t4_SSRr, t4_SSRur, t4_q, t4_SSRur, t4_n - t4_k - 1), ((t4_SSRr - t4_SSRur) / t4_q) / (t4_SSRur / (t4_n - t4_k - 1)))
@@ -2021,6 +2029,7 @@ pick("[K12] MLR4 fails", "a variable that affects Y AND is correlated with X1 is
 pick("[K13] too many variables", "can INCREASE the variance of the estimates and can even violate MLR3")
 pick("[K13] irrelevant x (beta = 0) added", "still UNBIASED; variance of the other b-hats goes UP if it is correlated with them")
 ## [K14] "cigs slope -0.51 simple, -0.46 holding income fixed. Which reading?" (PS11 #15) ----
+pick("[K14] what a MULTIPLE-regression slope means", "change in predicted y for one more unit of THAT x, HOLDING the other x's FIXED (ceteris paribus). Never 'letting the others change'")
 pick("[K14] simple vs multiple", "-0.46 = smoking's effect holding income fixed; the other -0.05 is income riding along")
 ## [K15] "When does omitting X2 cause NO bias? Select all" (PS11 #19) ----
 pick("[K15] no bias when", "beta2 = 0 (X2 has no effect on Y)  OR  X2 uncorrelated with X1")
