@@ -32,3 +32,9 @@ Rscript ask_real_loo.R ../exam2.R
 ## Concept notes page (Nov 10)
 
 The 70 practice questions on the Exam II concept notes page (Exam I, PS1–PS12, quizzes, study guide) and 11 flipped what-if wordings (sample halved, sigma doubles, target sd, SST_x smaller, R_j^2 rises) were added to EXAMPLES. 64 of the 70 route top-1 to their block. The rest have the right block second, or leave out the Data: line a real question would have. The bank test half is unchanged at 98.0% top-1.
+
+## Final exam tests (Dec 3)
+- `python3 tests/blind_test.py final.R ROUNDS SEED` draws random questions for every block likely on the final. It computes each answer independently in Python (its own t distribution, numpy OLS on `data/`), types the numbers into the block, runs `final.R`, and checks the printed lines and ASK() routing. 10 seeds, 5,940 questions: 100% answers, 100% top-1 routing.
+- `python3 tests/real_questions_test.py final.R`: 106 real numeric Canvas questions (Exam I/II, PS8–PS11, Quizzes 7–10). Graded answers where they were marked correct, independent Python references where they weren't. 106/106.
+- `python3 tests/final_ch4_test.py final.R`: PS13/PS14 calculations and Examples 4.3–4.5, 22/22.
+- Bank test on `final.R`: 98.4% top-1, 99.8% top-2.
