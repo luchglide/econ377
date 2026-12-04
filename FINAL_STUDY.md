@@ -17,6 +17,7 @@ Script: `final.R`. It is `exam2.R` plus Chapter 4. Every block from Exams I and 
   - [S2] no longer prints the "2x as large" line that tripped you up twice.
   - Routing fixes for "a given line's residual", "x measured so each value is ___ times as large", and "E[X²] equals".
 - **Logic questions:** 50 brand-new wordings (p-value meaning, CI meaning, α, choosing H1, Theorem 4.2, fail to reject...) route to the answer block 47/50 first, and the other 3 to an acceptable one. Fixed answer lines: MLR.3 'n < k + 1', select-all Var(β̂ⱼ) larger, E[price | Rolls-Royce].
+- **ASK() on real wording:** with each of the 599 real course questions held out, ASK() lists the right block FIRST about 92% of the time and in the top TWO about 97%. That still holds when the questions are reworded. **If the first block's heading doesn't match your question, try the second one.**
 - **Every input line** now says REQUIRED (type it from the question) or optional (leave it NA), or "ONE OF 3/4" where you type exactly one.
 
 ## What's on it (study guide posted Nov 30)
