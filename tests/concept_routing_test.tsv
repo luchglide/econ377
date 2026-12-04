@@ -1,0 +1,50 @@
+K20 K16	What is a p-value?
+K20 K16	Which statement best describes the p-value of a t test?
+K20 K16 T2	The p-value for testing H0: beta_1 = 0 is 0.03. What does this number mean?
+K20 K16	Why is a 99% confidence interval wider than a 95% confidence interval?
+K20 K16 T3	The 95% confidence interval for beta_j contains 0. What can you conclude about H0: beta_j = 0 at the 5% level?
+K20 K16	Which is the correct interpretation of a 95% confidence interval for beta_1?
+K20 K16	What does the significance level alpha represent in a hypothesis test?
+K20 K16	If H0 is true, what is the probability that a 5% test rejects it?
+K20	A researcher wants to know whether job training lowers the scrap rate. Which alternative hypothesis should she use?
+K20	You want to test whether the class-size coefficient differs from zero in either direction. Which H1 fits?
+K20	Why does the t statistic follow a t distribution rather than a standard normal distribution?
+K20	What assumption is added to MLR1-MLR5 to get the classical linear model, so that the OLS estimators are normally distributed?
+K20 K16	What does Theorem 4.2 say about (beta-hat_j - beta_j)/se(beta-hat_j)?
+K20	Why is the two-sided critical value larger than the one-sided critical value at the same significance level?
+K20	You reject H0 at the 1% level. Do you also reject it at the 5% level? Why?
+K20	You fail to reject H0: beta_j = 0 at 5%. Which statement is correct?
+K20	The t value reported by summary() for a coefficient tests which null hypothesis?
+K20	A coefficient is statistically significant at the 1% level. What does that mean?
+K20	Which R command gives the critical value for a two-sided test at the 5% level?
+K20	Which R function computes a p-value from a t statistic?
+K20	What happens to the histogram of t statistics under H0 as the sample size grows?
+K20	Under the alternative hypothesis, how do the t statistics behave as n grows?
+K20 K16	A p-value is 0.20. At the 10% level do you reject H0?
+K20 K16	Which of the following is NOT a correct statement about the p-value?
+K20	How do you get a confidence interval for each coefficient in R?
+K6	The variance of the error term changes with x. What is this called and what does it affect?
+K16	Under MLR1-MLR5 OLS is BLUE. What does Best mean?
+K16	Which assumptions are needed for OLS to be unbiased?
+K18	Which regression gives R_j^2 for the coefficient on exper?
+K18	What does the standard error of the regression estimate?
+K7	Which changes make the standard error of the slope smaller? Select all.
+K7	Holding everything else fixed, which change makes Var(beta-hat_1) larger?
+K11	Which of these regressions cannot be estimated because of perfect collinearity?
+K2 K12	Ability is part of the error and is correlated with education. Which assumption fails?
+K12 K2	Which situation makes the x variables endogenous?
+K15	When does leaving out x2 cause no omitted variable bias?
+K17 B3	Regress test scores on hours of TV, omitting parental education, which raises scores and is negatively related to TV. Direction of bias?
+K14	In a multiple regression, what does the coefficient on educ measure?
+K10	After OLS with an intercept, which of the following is always true?
+K4	What does it mean that OLS is unbiased?
+K9	In log(y) = b0 + b1 log(x), how do you interpret b1?
+K8	If x is measured in thousands instead of dollars, what happens to the slope and R-squared?
+K19	What is the difference between a population parameter and a sample statistic?
+K19	The sample variance divides the sum of squared deviations by what?
+K19	What type of data follows one unit over many years?
+K19	Correlation of -0.9 between X and Y means what?
+K19	The OLS criterion chooses the line that minimizes what?
+K13	Why not include every possible variable in the regression?
+K5	Every observation has the same value of x. What goes wrong with OLS?
+K3	Which omitted variable is most likely to bias the slope on education?

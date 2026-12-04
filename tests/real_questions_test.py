@@ -130,6 +130,82 @@ CASES = [
  ("Quiz 10 #8 b1-hat", "B1", dict(b1_b1tilde=-1.36, b1_b1hat="NA", b1_b2hat=0.93, b1_delta1=0.17), "b1-hat =", -1.52),
  ("Quiz 10 #9 b2 x delta1 hprice1", "D10", dict(d10_data=q("hprice1"), d10_y=q("price"), d10_x1=q("bdrms"), d10_x2=q("sqrft")), r"b2-hat x delta1|bias", None),
 ]
+
+# ----- before Exam I: PS1-PS7, Quizzes 1-6 (graded answers; computed by hand where marked wrong) -----
+S6x = lambda v: dict(s6_x=c(v), s6_y="NA", s6_i=1, s6_x0=0)
+S6xy = lambda x, y, i=1, x0=0: dict(s6_x=c(x), s6_y=c(y), s6_i=i, s6_x0=x0)
+S5D = lambda v, p, A=1, B=0: dict(s5_v=c(v), s5_pv=c(p), s5_A=A, s5_B=B)
+S5C = lambda x, y, p: dict(s5_x=c(x), s5_y=c(y), s5_p=c(p))
+S5A = dict(s5_EX="NA", s5_EX2="NA", s5_VarX="NA", s5_a=1, s5_b=0)
+S5B = lambda vx, vy, cv, c1, c2: dict(s5_vx=vx, s5_vy=vy, s5_cov=cv, s5_c1=c1, s5_c2=c2)
+S1 = dict(s1_SST="NA", s1_SSE="NA", s1_SSR="NA", s1_R2="NA", s1_n="NA", s1_S2y="NA", s1_Sy="NA")
+t3 = [1/3, 1/3, 1/3]
+EY, EY2 = r"(?<=ANSWER )E\[Y\] ", r"(?<=ANSWER )E\[Y\^2\]"
+PRE = [
+ ("PS1 #11 sum 3,7,5", "S6", S6x([3, 7, 5]), "sum of x", 15), ("PS1 #12 mean", "S6", S6x([2, 5, 7, 10]), "mean of x", 6),
+ ("PS1 #13 sum 90 n 5", "S8", {**S8, "s8_sum": 90, "s8_n": 5}, "mean = sum / n", 18),
+ ("PS2 #8 sum", "S6", S6x([5, 1, 4]), "sum of x", 10), ("PS2 #9 mean", "S6", S6x([7, 11, 4]), "mean of x", 7.33),
+ ("PS2 #10 mean from sum", "S8", {**S8, "s8_sum": 100, "s8_n": 31}, "mean = sum / n", 3.23),
+ ("PS2 #11 dy", "S8", {**S8, "s8_b1": 8, "s8_dx": 4}, "change in y-hat", 32), ("PS2 #12 predict", "S8", {**S8, "s8_b0": 1, "s8_b1": 7, "s8_x": 1}, "fitted y-hat at x = 1", 8),
+ ("PS2 #13 dy two x", "S7", dict(s7_b0=9, s7_b=c([8, 8]), s7_at=c([0, 0]), s7_dx=c([4, -1]), s7_xbar=c([0, 0])), "CHANGE when", 24),
+ ("PS2 #14 dy three x", "S7", dict(s7_b0=0, s7_b=c([6, 3, 4]), s7_at=c([0, 0, 0]), s7_dx=c([-1, -3, -1]), s7_xbar=c([0, 0, 0])), "CHANGE when", -19),
+ ("PS2 #15 slope dy/dx", "S8", {**S8, "s8_dy": 27, "s8_dx": 3}, "slope = change in y", 9),
+ ("PS2 #16 % change 53 -> 79", "S4", dict(s4_old=53, s4_new=79), "PERCENT change", 49.06), ("PS2 #17 points 3 -> 15", "S4", dict(s4_old=3, s4_new=15), "PERCENTAGE-POINT", 12),
+ ("PS2 #18 var", "S6", S6x([3, 4, 5]), "variance of x", 1), ("PS2 #19 sd", "S6", S6x([9, 2, 2]), "sd of x", 4.04),
+ ("PS2 #20 cov", "S6", S6xy([2, 2, 0], [4, 4, 2]), "covariance of x and y", 1.33),
+ ("PS3 #8 mean", "S6", S6x([7, 8, 6]), "mean of x", 7), ("PS3 #9 var", "S6", S6x([8, 6, 7]), "variance of x", 1), ("PS3 #10 sd", "S6", S6x([5, 6, 6]), "sd of x", 0.58),
+ ("PS3 #11 cov", "S6", S6xy([2, 4, 1], [6, 6, 3]), "covariance of x and y", 2), ("PS3 #12 cor", "S8", {**S8, "s8_cxy": 4, "s8_sx": 3, "s8_sy": 2}, "correlation = cov", 0.67),
+ ("PS3 #13 cor data", "S6", S6xy([3, 4, 7], [3, 6, 7]), "correlation of x and y", 0.85),
+ ("PS3 #14 E coin", "S5", S5D([9, 10], [.5, .5]), EY, 9.5), ("PS3 #15 E[X^2] coin", "S5", S5D([8, 2], [.5, .5]), EY2, 34),
+ ("PS3 #16 E thirds", "S5", S5D([2, 1, 1], t3), EY, 1.33), ("PS3 #17 E[X^2] thirds", "S5", S5D([6, 2, 5], t3), EY2, 21.67),
+ ("PS3 #18 E", "S5", S5D([2, 3], [.5, .5]), EY, 2.5), ("PS3 #19 E[X^2]", "S5", S5D([0, 4], [.5, .5]), EY2, 8),
+ ("PS3 #20 E", "S5", S5D([6, 7, 6], [.2, .5, .3]), EY, 6.5), ("PS3 #21 E[X^2]", "S5", S5D([2, 2, 7], [.2, .5, .3]), EY2, 17.5),
+ ("PS4 #8 E[aX+b]", "S8", {**S8, "s8_a": 5, "s8_EX": 5, "s8_c": 4}, r"E\[aX \+ bY \+ c\]", 29), ("PS4 #9 E[aX+bY]", "S8", {**S8, "s8_a": 2, "s8_EX": 8, "s8_b": 2, "s8_EY": 3}, r"E\[aX \+ bY \+ c\]", 22),
+ ("PS4 #10 E[aX+bY-c]", "S8", {**S8, "s8_a": 4, "s8_EX": 3, "s8_b": 5, "s8_EY": 4, "s8_c": -7}, r"E\[aX \+ bY \+ c\]", 25),
+ ("PS4 #11 Var from E", "S5", {**S5A, "s5_EX": 4, "s5_EX2": 83}, r"Var\(X\) = ", 67), ("PS4 #12 Var(2X+b)", "S5", {**S5A, "s5_VarX": 4, "s5_a": 2}, r"Var\(2X\) = ", 16),
+ ("PS4 #13 sd", "S5", {**S5A, "s5_VarX": 10}, r"(?<=ANSWER )sd\(X\)", 3.16), ("PS4 #14 Var(X+Y) indep", "S5", S5B(6, 6, 0, 1, 1), r"Var\(X \+ Y\)", 12),
+ ("PS4 #15 Cov from E[XY]", "S8", {**S8, "s8_EXY": 17, "s8_EX": 1, "s8_EY": 3}, r"Cov = E\[XY\]", 14),
+ ("PS4 #16 table Cov", "S5", S5C([1, 0, 0], [2, 2, 1], t3), r"table Cov", 0.11), ("PS4 #17 Cov(aX, bY)", "S8", {**S8, "s8_a": 3, "s8_b": 5, "s8_cxy": -1}, r"Cov\(3X", -15),
+ ("PS4 #18 cor", "S8", {**S8, "s8_cxy": 3, "s8_sx": 3, "s8_sy": 3}, "correlation = cov", 0.33), ("PS4 #19 Var(3X+3Y)", "S5", S5B(6, 5, 0, 3, 3), r"Var\(3X \+ 3Y\)", 99),
+ ("PS4 #20 group mean", "S6", S6x([1, 3, 5, 10]), "mean of x", 4.75), ("PS4 #21 E[Y|X]", "S5", S5D([9, 9, 9], [.2, .3, .5]), EY, 9),
+ ("PS4 #22 E[aY+b|X]", "S8", {**S8, "s8_a": 3, "s8_EX": 2, "s8_c": 9}, r"E\[aX \+ bY \+ c\]", 15),
+ ("PS5 #9 slope cov/var", "S8", {**S8, "s8_cxy": 4, "s8_vx": 7}, "OLS slope = cov / var", 0.57), ("PS5 #10 intercept", "S8", {**S8, "s8_ybar": 10, "s8_xbar": 8, "s8_b1": 0.7}, "OLS intercept", 4.4),
+ ("PS5 #11 slope data", "S6", S6xy([5, 7, 2], [12, 7, 12]), "slope b1", -0.92), ("PS5 #12 intercept data", "S6", S6xy([4, 6, 6], [5, 8, 2]), "intercept b0", 5),
+ ("PS5 #13 predict", "S8", {**S8, "s8_b0": 3, "s8_b1": 0.4, "s8_x": 12}, "fitted y-hat at x = 12", 7.8), ("PS5 #14 predict data", "S6", S6xy([6, 8, 6], [2, 0, 5], 1, 7), "predicted y at x = 7", 1.75),
+ ("PS5 #15 colGPA", "S8", {**S8, "s8_b0": 1.5, "s8_b1": 0.3, "s8_x": 3.6}, "fitted y-hat at x = 3.6", 2.58), ("PS5 #16 change", "S8", {**S8, "s8_b1": 0.6, "s8_dx": 2}, "change in y-hat", 1.2),
+ ("PS5 #17 table E[X]", "S5", S5C([1, 5, 1], [6, 4, 3], [.2, .3, .5]), r"table E\[X\] ", 2.2), ("PS5 #18 table Cov", "S5", S5C([5, 6, 5], [5, 6, 2], [.2, .3, .5]), "table Cov", 0.66),
+ ("PS5 #19 population slope", "S5", S5C([3, 1, 6], [7, 0, 0], [.2, .3, .5]), "population slope", -0.26), ("PS5 #20 cov", "S6", S6xy([6, 2, 0], [5, 6, 2]), "covariance of x and y", 3.67),
+ ("PS6 #9 slope", "S6", S6xy([2, 2, 3], [2, 2, 4]), "slope b1", 2), ("PS6 #10 intercept", "S6", S6xy([3, 2, 3], [7, 0, 10]), "intercept b0", -17),
+ ("PS6 #11 predict at 3", "S6", S6xy([5, 6, 8], [0, 6, 8], 1, 3), "predicted y at x = 3", -3.43), ("PS6 #12 fitted", "S8", {**S8, "s8_b0": -3, "s8_b1": 0.2, "s8_x": 12}, "fitted y-hat at x = 12", -0.6),
+ ("PS6 #13 residual", "S8", {**S8, "s8_b0": 1, "s8_b1": 0.8, "s8_x": 12, "s8_y": 19}, "residual at x = 12", 8.4), ("PS6 #14 change", "S8", {**S8, "s8_b1": 0.7, "s8_dx": 1}, "change in y-hat", 0.7),
+ ("PS6 #15 SSR given line", "S8", {**S8, "s8_b0": 2, "s8_b1": 0.4, "s8_x": c([3, 5, 9]), "s8_y": c([10, 14, 11])}, "SSR for this line", 175.4),
+ ("PS6 #16 SSE", "S1", {**S1, "s1_SST": 241, "s1_SSR": 113}, "SSE, EXPLAINED", 128), ("PS6 #17 R2", "S1", {**S1, "s1_SST": 206, "s1_SSR": 70}, r"R\^2, share EXPLAINED", 0.66),
+ ("PS6 #18 R2", "S1", {**S1, "s1_SSE": 60, "s1_SST": 315}, r"R\^2, share EXPLAINED", 0.19), ("PS6 #19 unexplained", "S1", {**S1, "s1_SST": 357, "s1_SSR": 176}, r"1 - R\^2", 0.49),
+ ("PS6 #20 SSR", "S1", {**S1, "s1_SST": 358, "s1_R2": 0.5}, "SSR, RESIDUAL", 179),
+ ("Quiz 1 #8 sum", "S6", S6x([2, 4, 8]), "sum of x", 14), ("Quiz 1 #9 mean", "S6", S6x([3, 7, 5, 9]), "mean of x", 6), ("Quiz 1 #10 mean from sum", "S8", {**S8, "s8_sum": 150, "s8_n": 6}, "mean = sum / n", 25),
+ ("Quiz 2 #4 mean", "S6", S6x([1, 6, 5]), "mean of x", 4), ("Quiz 2 #5 dy", "S8", {**S8, "s8_b1": 3, "s8_dx": 4}, "change in y-hat", 12),
+ ("Quiz 2 #6 predict", "S8", {**S8, "s8_b0": 15, "s8_b1": 3, "s8_x": 4}, "fitted y-hat at x = 4", 27),
+ ("Quiz 2 #7 dy two x", "S7", dict(s7_b0=19, s7_b=c([3, 9]), s7_at=c([0, 0]), s7_dx=c([1, 3]), s7_xbar=c([0, 0])), "CHANGE when", 30),
+ ("Quiz 2 #8 % change", "S4", dict(s4_old=52, s4_new=78), "PERCENT change", 50), ("Quiz 2 #9 var", "S6", S6x([2, 0, 4]), "variance of x", 4),
+ ("Quiz 2 #10 sd", "S6", S6x([7, 2, 1]), "sd of x", 3.21), ("Quiz 2 #11 cov", "S6", S6xy([4, 4, 0], [1, 1, 6]), "covariance of x and y", -6.67),
+ ("Quiz 3 #4 var", "S6", S6x([7, 7, 6]), "variance of x", 0.33), ("Quiz 3 #5 sd", "S6", S6x([1, 1, 0]), "sd of x", 0.58), ("Quiz 3 #6 cov", "S6", S6xy([4, 4, 4], [2, 3, 0]), "covariance of x and y", 0),
+ ("Quiz 3 #7 cor", "S6", S6xy([2, 7, 7], [5, 2, 3]), "correlation of x and y", -0.94), ("Quiz 3 #8 E", "S5", S5D([8, 7], [.5, .5]), EY, 7.5),
+ ("Quiz 3 #9 E[X^2]", "S5", S5D([7, 7], [.5, .5]), EY2, 49), ("Quiz 3 #10 E", "S5", S5D([4, 3], [.9, .1]), EY, 3.9), ("Quiz 3 #11 E[X^2]", "S5", S5D([8, 8, 5], [.2, .5, .3]), EY2, 52.3),
+ ("Quiz 4 #4 E[aX+bY]", "S8", {**S8, "s8_a": 5, "s8_EX": 8, "s8_b": 3, "s8_EY": 1}, r"E\[aX \+ bY \+ c\]", 43), ("Quiz 4 #5 Var", "S5", {**S5A, "s5_EX": 6, "s5_EX2": 48}, r"Var\(X\) = ", 12),
+ ("Quiz 4 #6 Var(2X+b)", "S5", {**S5A, "s5_VarX": 2, "s5_a": 2}, r"Var\(2X\) = ", 8), ("Quiz 4 #7 Cov", "S8", {**S8, "s8_EXY": 5, "s8_EX": 4, "s8_EY": 3}, r"Cov = E\[XY\]", -7),
+ ("Quiz 4 #8 table Cov", "S5", S5C([1, 2, 5], [2, 5, 5], t3), "table Cov", 1.67), ("Quiz 4 #9 cor", "S8", {**S8, "s8_cxy": 4, "s8_sx": 5, "s8_sy": 2}, "correlation = cov", 0.4),
+ ("Quiz 4 #10 Var(2X+Y)", "S5", S5B(2, 4, 1, 2, 1), r"Var\(2X \+ Y\)", 16), ("Quiz 4 #11 E[Y|X]", "S5", S5D([2, 4, 3], [.2, .3, .5]), EY, 3.1),
+ ("Quiz 5 #4 slope cov/var", "S8", {**S8, "s8_cxy": 7, "s8_vx": 1}, "OLS slope = cov / var", 7), ("Quiz 5 #5 intercept", "S8", {**S8, "s8_ybar": 12, "s8_xbar": 8, "s8_b1": 0.9}, "OLS intercept", 4.8),
+ ("Quiz 5 #6 slope data", "S6", S6xy([8, 7, 7], [7, 10, 4]), "slope b1", 0), ("Quiz 5 #7 predict at 7", "S6", S6xy([7, 2, 6], [0, 6, 2], 1, 7), "predicted y at x = 7", 0.38),
+ ("Quiz 5 #8 colGPA", "S8", {**S8, "s8_b0": 1.2, "s8_b1": 0.5, "s8_x": 3.9}, "fitted y-hat at x = 3.9", 3.15), ("Quiz 5 #9 change", "S8", {**S8, "s8_b1": 0.5, "s8_dx": 7}, "change in y-hat", 3.5),
+ ("Quiz 5 #10 table E[X]", "S5", S5C([5, 0, 4], [8, 8, 6], [.2, .3, .5]), r"table E\[X\] ", 3), ("Quiz 5 #11 table Cov", "S5", S5C([0, 0, 4], [4, 6, 0], [.2, .3, .5]), "table Cov", -5.2),
+ ("Quiz 6 #4 slope", "S6", S6xy([6, 2, 7], [0, 3, 0]), "slope b1", -0.64), ("Quiz 6 #5 intercept", "S6", S6xy([4, 3, 4], [2, 1, 1]), "intercept b0", -0.5),
+ ("Quiz 6 #6 predict at 4", "S6", S6xy([2, 7, 8], [11, 10, 1], 1, 4), "predicted y at x = 4", 9.32), ("Quiz 6 #7 fitted", "S8", {**S8, "s8_b0": -1, "s8_b1": 0.4, "s8_x": 9}, "fitted y-hat at x = 9", 2.6),
+ ("Quiz 6 #8 residual", "S8", {**S8, "s8_b0": 1, "s8_b1": 0.6, "s8_x": 8, "s8_y": 19}, "residual at x = 8", 13.2), ("Quiz 6 #9 change", "S8", {**S8, "s8_b1": 0.6, "s8_dx": 8}, "change in y-hat", 4.8),
+ ("Quiz 6 #10 SSR given line", "S8", {**S8, "s8_b0": -2, "s8_b1": 0.6, "s8_x": c([3, 5, 10]), "s8_y": c([15, 9, 1])}, "SSR for this line", 304.04),
+ ("Quiz 6 #11 SSE", "S1", {**S1, "s1_SST": 353, "s1_SSR": 176}, "SSE, EXPLAINED", 177),
+]
+CASES += PRE
 # independent references for questions answered wrong at the time
 def ref(name):
     if name.startswith("Exam I #21"):

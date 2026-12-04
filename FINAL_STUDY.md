@@ -9,13 +9,14 @@ Script: `final.R`. It is `exam2.R` plus Chapter 4. Every block from Exams I and 
 
 ## Tested end to end (Dec 3, night before)
 - **Random blind tests** (`tests/blind_test.py`): 5,940 randomly generated questions across 10 seeds. They cover t-tests from numbers and from data (any a, any H1), CIs including backwards, decisions, se/σ̂/SST, the what-if V6, (3.23), bias, logs, predictions, probability tables, residuals, group means, units and Rⱼ² on data. The right answer is computed independently in Python, with its own t distribution and numpy regressions on the data files. Results: **every answer correct**, and **ASK() put the right block first every time**.
-- **Real Canvas questions** (`tests/real_questions_test.py`): 106 numeric questions from Exam I, Exam II, PS8–PS11 and Quizzes 7–10, typed into the blocks: **106/106**. Plus `tests/final_ch4_test.py` for PS13, PS14 and Examples 4.3–4.5: **22/22**.
+- **Real Canvas questions** (`tests/real_questions_test.py`): 218 numeric questions from Exam I, Exam II, PS1–PS11 and Quizzes 1–10, typed into the blocks: **218/218**. Plus `tests/final_ch4_test.py` for PS13, PS14 and Examples 4.3–4.5: **22/22**.
 - **Multiple choice:** all 157 graded MC questions were checked against the pick lines of the block ASK() chooses. Each correct answer has a matching pick line.
 - **Fixed during testing:**
   - [D14] crashed when the model had a logged x and you asked about a different x (e.g. `log(salary) ~ log(sales) + roe`, x_j = roe). It now works.
   - Tiny p-values printed as `8e-04`. All answers now print as plain decimals.
   - [S2] no longer prints the "2x as large" line that tripped you up twice.
   - Routing fixes for "a given line's residual", "x measured so each value is ___ times as large", and "E[X²] equals".
+- **Logic questions:** 50 brand-new wordings (p-value meaning, CI meaning, α, choosing H1, Theorem 4.2, fail to reject...) route to the answer block 47/50 first, and the other 3 to an acceptable one. Fixed answer lines: MLR.3 'n < k + 1', select-all Var(β̂ⱼ) larger, E[price | Rolls-Royce].
 - **Every input line** now says REQUIRED (type it from the question) or optional (leave it NA), or "ONE OF 3/4" where you type exactly one.
 
 ## What's on it (study guide posted Nov 30)
